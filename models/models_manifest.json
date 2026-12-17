@@ -1,0 +1,275 @@
+{
+  "schema_version": "2.0.0",
+  "models": {
+    "standard": {
+      "batch_mode": "standard",
+      "model_key": "et_35_d7",
+      "family": "extra_trees",
+      "n_estimators": 35,
+      "max_depth": 7,
+      "min_samples_leaf": 1,
+      "feature_set_name": "v2_invariant_spectral",
+      "feature_columns": [
+        "valid_slice_ratio",
+        "hue_mean",
+        "hue_std",
+        "sat_mean",
+        "sat_std",
+        "red_green_ratio",
+        "ir1_ir2_ratio",
+        "ir3_ir2_ratio",
+        "r_chromaticity_mean",
+        "r_chromaticity_std",
+        "g_chromaticity_mean",
+        "g_chromaticity_std",
+        "rg_ndvi_mean",
+        "rg_ndvi_std",
+        "nir_vis_ndvi_mean",
+        "peak_hue",
+        "peak_rg_ndvi",
+        "peak_ir3_ir2_ratio"
+      ],
+      "class_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "n_samples": 268,
+      "total_tree_nodes": 3251,
+      "estimated_flash_kb": 50.797,
+      "feature_importances": {
+        "hue_mean": 0.129382,
+        "peak_hue": 0.114907,
+        "peak_rg_ndvi": 0.097817,
+        "rg_ndvi_mean": 0.08861,
+        "g_chromaticity_mean": 0.081057,
+        "red_green_ratio": 0.077527,
+        "r_chromaticity_mean": 0.075833,
+        "valid_slice_ratio": 0.051659,
+        "sat_mean": 0.048762,
+        "hue_std": 0.039085,
+        "nir_vis_ndvi_mean": 0.035325,
+        "r_chromaticity_std": 0.0335,
+        "g_chromaticity_std": 0.026629,
+        "peak_ir3_ir2_ratio": 0.02645,
+        "sat_std": 0.021213,
+        "ir3_ir2_ratio": 0.018417,
+        "rg_ndvi_std": 0.017989,
+        "ir1_ir2_ratio": 0.015836
+      },
+      "trained_at_utc": "2026-12-17T20:39:48+00:00",
+      "artifact_file": "model_standard.joblib"
+    },
+    "cherry": {
+      "batch_mode": "cherry",
+      "model_key": "et_35_d7",
+      "family": "extra_trees",
+      "n_estimators": 35,
+      "max_depth": 7,
+      "min_samples_leaf": 1,
+      "feature_set_name": "v2_invariant_spectral",
+      "feature_columns": [
+        "valid_slice_ratio",
+        "hue_mean",
+        "hue_std",
+        "sat_mean",
+        "sat_std",
+        "red_green_ratio",
+        "ir1_ir2_ratio",
+        "ir3_ir2_ratio",
+        "r_chromaticity_mean",
+        "r_chromaticity_std",
+        "g_chromaticity_mean",
+        "g_chromaticity_std",
+        "rg_ndvi_mean",
+        "rg_ndvi_std",
+        "nir_vis_ndvi_mean",
+        "peak_hue",
+        "peak_rg_ndvi",
+        "peak_ir3_ir2_ratio"
+      ],
+      "class_ids": [
+        5,
+        6,
+        7
+      ],
+      "n_samples": 23,
+      "total_tree_nodes": 427,
+      "estimated_flash_kb": 6.672,
+      "feature_importances": {
+        "peak_hue": 0.161165,
+        "nir_vis_ndvi_mean": 0.096663,
+        "hue_mean": 0.092646,
+        "red_green_ratio": 0.084327,
+        "sat_mean": 0.078324,
+        "ir3_ir2_ratio": 0.077398,
+        "peak_rg_ndvi": 0.075534,
+        "hue_std": 0.074468,
+        "r_chromaticity_mean": 0.064595,
+        "rg_ndvi_mean": 0.049668,
+        "g_chromaticity_mean": 0.049284,
+        "peak_ir3_ir2_ratio": 0.042903,
+        "g_chromaticity_std": 0.018851,
+        "r_chromaticity_std": 0.015097,
+        "sat_std": 0.009162,
+        "ir1_ir2_ratio": 0.005,
+        "rg_ndvi_std": 0.004916,
+        "valid_slice_ratio": 0.0
+      },
+      "trained_at_utc": "2026-12-17T20:39:48+00:00",
+      "artifact_file": "model_cherry.joblib"
+    }
+  },
+  "evaluation": {
+    "standard_cv": {
+      "batch_mode": "standard",
+      "feature_set_name": "v2_invariant_spectral",
+      "model_key": "et_35_d7",
+      "n_samples": 268,
+      "n_splits": 5,
+      "class_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "accuracy_pct": 78.731,
+      "fold_accuracies_pct": [
+        75.926,
+        81.481,
+        83.333,
+        79.245,
+        73.585
+      ],
+      "macro_f1_pct": 73.164,
+      "per_grade_f1_pct": {
+        "0": 90.0,
+        "1": 71.642,
+        "2": 65.625,
+        "3": 50.704,
+        "4": 87.85
+      },
+      "confusion_matrix": [
+        [
+          54,
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          24,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          21,
+          6,
+          2
+        ],
+        [
+          0,
+          0,
+          6,
+          18,
+          14
+        ],
+        [
+          0,
+          0,
+          1,
+          9,
+          94
+        ]
+      ],
+      "adjacent_accuracy_pct": 98.881,
+      "quadratic_weighted_kappa": 0.953,
+      "ripeness_mae_pct": 8.382,
+      "ripeness_rmse_pct": 11.279,
+      "recipe_sorting_accuracy_pct": {
+        "canning_sauce_red": 83.955,
+        "retail_ready_red_orange": 95.149,
+        "standard_commercial": 97.761,
+        "export_long_shelf_life": 88.433
+      },
+      "total_tree_nodes": 3251,
+      "estimated_flash_kb": 50.797
+    },
+    "cherry_cv": {
+      "batch_mode": "cherry",
+      "feature_set_name": "v2_invariant_spectral",
+      "model_key": "et_35_d7",
+      "n_samples": 23,
+      "n_splits": 5,
+      "class_ids": [
+        5,
+        6,
+        7
+      ],
+      "accuracy_pct": 100.0,
+      "fold_accuracies_pct": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ],
+      "macro_f1_pct": 100.0,
+      "per_grade_f1_pct": {
+        "5": 100.0,
+        "6": 100.0,
+        "7": 100.0
+      },
+      "confusion_matrix": [
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0
+        ],
+        [
+          0,
+          0,
+          8
+        ]
+      ],
+      "adjacent_accuracy_pct": null,
+      "quadratic_weighted_kappa": null,
+      "ripeness_mae_pct": null,
+      "ripeness_rmse_pct": null,
+      "recipe_sorting_accuracy_pct": {
+        "cherry_red_only": 100.0,
+        "cherry_yellow_only": 100.0,
+        "cherry_dark_green_specialty": 100.0,
+        "cherry_red_yellow_mix": 100.0,
+        "cherry_gourmet_trio": 100.0
+      },
+      "total_tree_nodes": 427,
+      "estimated_flash_kb": 6.672
+    },
+    "cross_campaign_domain_shift": {
+      "feature_set_name": "v2_invariant_spectral",
+      "model_key": "et_35_d7",
+      "shared_grade_ids": [
+        0,
+        4
+      ],
+      "day1_samples": 126,
+      "day2_samples": 37,
+      "day1_to_day2_accuracy_pct": 100.0,
+      "day2_to_day1_accuracy_pct": 96.032,
+      "mean_cross_campaign_accuracy_pct": 98.016
+    }
+  }
+}

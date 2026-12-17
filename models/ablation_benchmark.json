@@ -1,0 +1,2299 @@
+{
+  "entries": [
+    {
+      "feature_set_name": "v1_legacy_18",
+      "model_key": "dt_d6",
+      "combined_flash_kb": 1.125,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "dt_d6",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 69.403,
+        "fold_accuracies_pct": [
+          66.667,
+          77.778,
+          72.222,
+          69.811,
+          60.377
+        ],
+        "macro_f1_pct": 64.265,
+        "per_grade_f1_pct": {
+          "0": 91.379,
+          "1": 69.697,
+          "2": 48.485,
+          "3": 32.558,
+          "4": 79.208
+        },
+        "confusion_matrix": [
+          [
+            53,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            23,
+            6,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            16,
+            12,
+            2
+          ],
+          [
+            0,
+            0,
+            8,
+            14,
+            16
+          ],
+          [
+            0,
+            0,
+            2,
+            22,
+            80
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.507,
+        "quadratic_weighted_kappa": 0.9306,
+        "ripeness_mae_pct": 8.001,
+        "ripeness_rmse_pct": 14.047,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 83.209,
+          "retail_ready_red_orange": 91.045,
+          "standard_commercial": 96.269,
+          "export_long_shelf_life": 80.597
+        },
+        "total_tree_nodes": 65,
+        "estimated_flash_kb": 1.016
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "dt_d6",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 7,
+        "estimated_flash_kb": 0.109
+      },
+      "cross_campaign": {
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "dt_d6",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 57.143,
+        "mean_cross_campaign_accuracy_pct": 78.571
+      }
+    },
+    {
+      "feature_set_name": "v1_legacy_18",
+      "model_key": "rf_35_d6",
+      "combined_flash_kb": 33.125,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "rf_35_d6",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 73.881,
+        "fold_accuracies_pct": [
+          74.074,
+          72.222,
+          75.926,
+          81.132,
+          66.038
+        ],
+        "macro_f1_pct": 68.504,
+        "per_grade_f1_pct": {
+          "0": 89.655,
+          "1": 66.667,
+          "2": 55.385,
+          "3": 46.914,
+          "4": 83.902
+        },
+        "confusion_matrix": [
+          [
+            52,
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            23,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            6,
+            18,
+            8,
+            2
+          ],
+          [
+            0,
+            0,
+            6,
+            19,
+            13
+          ],
+          [
+            0,
+            0,
+            2,
+            16,
+            86
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.507,
+        "quadratic_weighted_kappa": 0.94,
+        "ripeness_mae_pct": 9.692,
+        "ripeness_rmse_pct": 12.493,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 76.119,
+          "retail_ready_red_orange": 93.284,
+          "standard_commercial": 96.642,
+          "export_long_shelf_life": 85.448
+        },
+        "total_tree_nodes": 1917,
+        "estimated_flash_kb": 29.953
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "rf_35_d6",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 203,
+        "estimated_flash_kb": 3.172
+      },
+      "cross_campaign": {
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "rf_35_d6",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 89.189,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 92.61
+      }
+    },
+    {
+      "feature_set_name": "v1_legacy_18",
+      "model_key": "rf_50_d7_leaf2",
+      "combined_flash_kb": 50.75,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "rf_50_d7_leaf2",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 73.134,
+        "fold_accuracies_pct": [
+          70.37,
+          68.519,
+          75.926,
+          83.019,
+          67.925
+        ],
+        "macro_f1_pct": 69.074,
+        "per_grade_f1_pct": {
+          "0": 89.474,
+          "1": 70.423,
+          "2": 61.972,
+          "3": 42.5,
+          "4": 81.0
+        },
+        "confusion_matrix": [
+          [
+            51,
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            25,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            22,
+            6,
+            1
+          ],
+          [
+            0,
+            0,
+            7,
+            17,
+            14
+          ],
+          [
+            0,
+            0,
+            4,
+            19,
+            81
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.134,
+        "quadratic_weighted_kappa": 0.9354,
+        "ripeness_mae_pct": 9.488,
+        "ripeness_rmse_pct": 12.261,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 77.239,
+          "retail_ready_red_orange": 93.284,
+          "standard_commercial": 97.388,
+          "export_long_shelf_life": 83.582
+        },
+        "total_tree_nodes": 2954,
+        "estimated_flash_kb": 46.156
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "rf_50_d7_leaf2",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 294,
+        "estimated_flash_kb": 4.594
+      },
+      "cross_campaign": {
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "rf_50_d7_leaf2",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 97.297,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 96.665
+      }
+    },
+    {
+      "feature_set_name": "v1_legacy_18",
+      "model_key": "et_35_d7",
+      "combined_flash_kb": 57.438,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "et_35_d7",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 75.746,
+        "fold_accuracies_pct": [
+          72.222,
+          79.63,
+          75.926,
+          83.019,
+          67.925
+        ],
+        "macro_f1_pct": 70.092,
+        "per_grade_f1_pct": {
+          "0": 90.0,
+          "1": 69.565,
+          "2": 57.627,
+          "3": 48.101,
+          "4": 85.167
+        },
+        "confusion_matrix": [
+          [
+            54,
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            24,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            17,
+            8,
+            2
+          ],
+          [
+            0,
+            0,
+            5,
+            19,
+            14
+          ],
+          [
+            0,
+            0,
+            1,
+            14,
+            89
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.881,
+        "quadratic_weighted_kappa": 0.9471,
+        "ripeness_mae_pct": 9.805,
+        "ripeness_rmse_pct": 11.977,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 77.612,
+          "retail_ready_red_orange": 95.522,
+          "standard_commercial": 96.642,
+          "export_long_shelf_life": 85.448
+        },
+        "total_tree_nodes": 3191,
+        "estimated_flash_kb": 49.859
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "et_35_d7",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 485,
+        "estimated_flash_kb": 7.578
+      },
+      "cross_campaign": {
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "et_35_d7",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 98.016
+      }
+    },
+    {
+      "feature_set_name": "v1_legacy_18",
+      "model_key": "et_50_d7",
+      "combined_flash_kb": 81.281,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "et_50_d7",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 76.493,
+        "fold_accuracies_pct": [
+          74.074,
+          75.926,
+          79.63,
+          84.906,
+          67.925
+        ],
+        "macro_f1_pct": 70.849,
+        "per_grade_f1_pct": {
+          "0": 90.756,
+          "1": 71.429,
+          "2": 57.627,
+          "3": 48.718,
+          "4": 85.714
+        },
+        "confusion_matrix": [
+          [
+            54,
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            25,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            17,
+            8,
+            2
+          ],
+          [
+            0,
+            0,
+            5,
+            19,
+            14
+          ],
+          [
+            0,
+            0,
+            1,
+            13,
+            90
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.881,
+        "quadratic_weighted_kappa": 0.9484,
+        "ripeness_mae_pct": 9.863,
+        "ripeness_rmse_pct": 12.081,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 77.985,
+          "retail_ready_red_orange": 93.657,
+          "standard_commercial": 96.642,
+          "export_long_shelf_life": 86.194
+        },
+        "total_tree_nodes": 4468,
+        "estimated_flash_kb": 69.812
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "et_50_d7",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 734,
+        "estimated_flash_kb": 11.469
+      },
+      "cross_campaign": {
+        "feature_set_name": "v1_legacy_18",
+        "model_key": "et_50_d7",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 98.016
+      }
+    },
+    {
+      "feature_set_name": "v2_invariant_spectral",
+      "model_key": "dt_d6",
+      "combined_flash_kb": 1.0,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "dt_d6",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 73.134,
+        "fold_accuracies_pct": [
+          72.222,
+          72.222,
+          79.63,
+          71.698,
+          69.811
+        ],
+        "macro_f1_pct": 68.879,
+        "per_grade_f1_pct": {
+          "0": 87.179,
+          "1": 65.672,
+          "2": 62.857,
+          "3": 47.5,
+          "4": 81.188
+        },
+        "confusion_matrix": [
+          [
+            51,
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            22,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            22,
+            5,
+            3
+          ],
+          [
+            0,
+            0,
+            6,
+            19,
+            13
+          ],
+          [
+            0,
+            0,
+            4,
+            18,
+            82
+          ]
+        ],
+        "adjacent_accuracy_pct": 97.388,
+        "quadratic_weighted_kappa": 0.9316,
+        "ripeness_mae_pct": 7.519,
+        "ripeness_rmse_pct": 13.952,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 84.328,
+          "retail_ready_red_orange": 92.91,
+          "standard_commercial": 97.015,
+          "export_long_shelf_life": 82.836
+        },
+        "total_tree_nodes": 57,
+        "estimated_flash_kb": 0.891
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "dt_d6",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 7,
+        "estimated_flash_kb": 0.109
+      },
+      "cross_campaign": {
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "dt_d6",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 39.683,
+        "mean_cross_campaign_accuracy_pct": 69.841
+      }
+    },
+    {
+      "feature_set_name": "v2_invariant_spectral",
+      "model_key": "rf_35_d6",
+      "combined_flash_kb": 33.938,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "rf_35_d6",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 73.134,
+        "fold_accuracies_pct": [
+          70.37,
+          74.074,
+          77.778,
+          71.698,
+          71.698
+        ],
+        "macro_f1_pct": 68.672,
+        "per_grade_f1_pct": {
+          "0": 86.441,
+          "1": 64.706,
+          "2": 61.765,
+          "3": 47.619,
+          "4": 82.828
+        },
+        "confusion_matrix": [
+          [
+            51,
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            22,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            21,
+            7,
+            1
+          ],
+          [
+            0,
+            0,
+            7,
+            20,
+            11
+          ],
+          [
+            0,
+            0,
+            3,
+            19,
+            82
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.507,
+        "quadratic_weighted_kappa": 0.9382,
+        "ripeness_mae_pct": 8.575,
+        "ripeness_rmse_pct": 12.08,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 82.463,
+          "retail_ready_red_orange": 93.284,
+          "standard_commercial": 97.015,
+          "export_long_shelf_life": 85.448
+        },
+        "total_tree_nodes": 1991,
+        "estimated_flash_kb": 31.109
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "rf_35_d6",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 181,
+        "estimated_flash_kb": 2.828
+      },
+      "cross_campaign": {
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "rf_35_d6",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 98.016
+      }
+    },
+    {
+      "feature_set_name": "v2_invariant_spectral",
+      "model_key": "rf_50_d7_leaf2",
+      "combined_flash_kb": 48.25,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "rf_50_d7_leaf2",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 75.373,
+        "fold_accuracies_pct": [
+          72.222,
+          74.074,
+          83.333,
+          79.245,
+          67.925
+        ],
+        "macro_f1_pct": 71.433,
+        "per_grade_f1_pct": {
+          "0": 87.179,
+          "1": 65.672,
+          "2": 65.714,
+          "3": 54.762,
+          "4": 83.838
+        },
+        "confusion_matrix": [
+          [
+            51,
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            22,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            23,
+            6,
+            1
+          ],
+          [
+            0,
+            0,
+            5,
+            23,
+            10
+          ],
+          [
+            0,
+            0,
+            4,
+            17,
+            83
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.134,
+        "quadratic_weighted_kappa": 0.9401,
+        "ripeness_mae_pct": 8.304,
+        "ripeness_rmse_pct": 11.824,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 83.582,
+          "retail_ready_red_orange": 92.537,
+          "standard_commercial": 97.761,
+          "export_long_shelf_life": 87.313
+        },
+        "total_tree_nodes": 2832,
+        "estimated_flash_kb": 44.25
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "rf_50_d7_leaf2",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 256,
+        "estimated_flash_kb": 4.0
+      },
+      "cross_campaign": {
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "rf_50_d7_leaf2",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 98.016
+      }
+    },
+    {
+      "feature_set_name": "v2_invariant_spectral",
+      "model_key": "et_35_d7",
+      "combined_flash_kb": 57.469,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "et_35_d7",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 78.731,
+        "fold_accuracies_pct": [
+          75.926,
+          81.481,
+          83.333,
+          79.245,
+          73.585
+        ],
+        "macro_f1_pct": 73.164,
+        "per_grade_f1_pct": {
+          "0": 90.0,
+          "1": 71.642,
+          "2": 65.625,
+          "3": 50.704,
+          "4": 87.85
+        },
+        "confusion_matrix": [
+          [
+            54,
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            24,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            21,
+            6,
+            2
+          ],
+          [
+            0,
+            0,
+            6,
+            18,
+            14
+          ],
+          [
+            0,
+            0,
+            1,
+            9,
+            94
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.881,
+        "quadratic_weighted_kappa": 0.953,
+        "ripeness_mae_pct": 8.382,
+        "ripeness_rmse_pct": 11.279,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 83.955,
+          "retail_ready_red_orange": 95.149,
+          "standard_commercial": 97.761,
+          "export_long_shelf_life": 88.433
+        },
+        "total_tree_nodes": 3251,
+        "estimated_flash_kb": 50.797
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "et_35_d7",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 427,
+        "estimated_flash_kb": 6.672
+      },
+      "cross_campaign": {
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "et_35_d7",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 98.016
+      }
+    },
+    {
+      "feature_set_name": "v2_invariant_spectral",
+      "model_key": "et_50_d7",
+      "combined_flash_kb": 82.875,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "et_50_d7",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 77.985,
+        "fold_accuracies_pct": [
+          75.926,
+          81.481,
+          81.481,
+          79.245,
+          71.698
+        ],
+        "macro_f1_pct": 72.168,
+        "per_grade_f1_pct": {
+          "0": 89.076,
+          "1": 69.565,
+          "2": 62.295,
+          "3": 52.055,
+          "4": 87.85
+        },
+        "confusion_matrix": [
+          [
+            53,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            24,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            6,
+            19,
+            7,
+            2
+          ],
+          [
+            0,
+            0,
+            5,
+            19,
+            14
+          ],
+          [
+            0,
+            0,
+            1,
+            9,
+            94
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.881,
+        "quadratic_weighted_kappa": 0.9516,
+        "ripeness_mae_pct": 8.421,
+        "ripeness_rmse_pct": 11.248,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 85.448,
+          "retail_ready_red_orange": 94.776,
+          "standard_commercial": 97.015,
+          "export_long_shelf_life": 86.94
+        },
+        "total_tree_nodes": 4712,
+        "estimated_flash_kb": 73.625
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "et_50_d7",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 592,
+        "estimated_flash_kb": 9.25
+      },
+      "cross_campaign": {
+        "feature_set_name": "v2_invariant_spectral",
+        "model_key": "et_50_d7",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 98.016
+      }
+    },
+    {
+      "feature_set_name": "v2_full_hybrid",
+      "model_key": "dt_d6",
+      "combined_flash_kb": 1.0,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "dt_d6",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 72.388,
+        "fold_accuracies_pct": [
+          66.667,
+          72.222,
+          74.074,
+          69.811,
+          79.245
+        ],
+        "macro_f1_pct": 66.58,
+        "per_grade_f1_pct": {
+          "0": 89.076,
+          "1": 60.317,
+          "2": 58.333,
+          "3": 43.836,
+          "4": 81.34
+        },
+        "confusion_matrix": [
+          [
+            53,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            19,
+            7,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            21,
+            5,
+            3
+          ],
+          [
+            0,
+            0,
+            5,
+            16,
+            17
+          ],
+          [
+            0,
+            0,
+            5,
+            14,
+            85
+          ]
+        ],
+        "adjacent_accuracy_pct": 97.015,
+        "quadratic_weighted_kappa": 0.929,
+        "ripeness_mae_pct": 7.708,
+        "ripeness_rmse_pct": 14.447,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 85.821,
+          "retail_ready_red_orange": 93.284,
+          "standard_commercial": 95.522,
+          "export_long_shelf_life": 80.97
+        },
+        "total_tree_nodes": 57,
+        "estimated_flash_kb": 0.891
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "dt_d6",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 86.957,
+        "fold_accuracies_pct": [
+          100.0,
+          60.0,
+          80.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 87.045,
+        "per_grade_f1_pct": {
+          "5": 76.923,
+          "6": 100.0,
+          "7": 84.211
+        },
+        "confusion_matrix": [
+          [
+            5,
+            0,
+            3
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 86.957,
+          "cherry_dark_green_specialty": 86.957,
+          "cherry_red_yellow_mix": 86.957,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 7,
+        "estimated_flash_kb": 0.109
+      },
+      "cross_campaign": {
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "dt_d6",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 98.016
+      }
+    },
+    {
+      "feature_set_name": "v2_full_hybrid",
+      "model_key": "rf_35_d6",
+      "combined_flash_kb": 34.125,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "rf_35_d6",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 75.746,
+        "fold_accuracies_pct": [
+          74.074,
+          74.074,
+          75.926,
+          83.019,
+          71.698
+        ],
+        "macro_f1_pct": 70.869,
+        "per_grade_f1_pct": {
+          "0": 86.726,
+          "1": 67.568,
+          "2": 59.016,
+          "3": 54.762,
+          "4": 86.275
+        },
+        "confusion_matrix": [
+          [
+            49,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            25,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            6,
+            18,
+            8,
+            2
+          ],
+          [
+            0,
+            0,
+            5,
+            23,
+            10
+          ],
+          [
+            0,
+            0,
+            1,
+            15,
+            88
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.881,
+        "quadratic_weighted_kappa": 0.9455,
+        "ripeness_mae_pct": 8.982,
+        "ripeness_rmse_pct": 12.061,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 82.836,
+          "retail_ready_red_orange": 92.537,
+          "standard_commercial": 95.896,
+          "export_long_shelf_life": 84.701
+        },
+        "total_tree_nodes": 1979,
+        "estimated_flash_kb": 30.922
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "rf_35_d6",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 205,
+        "estimated_flash_kb": 3.203
+      },
+      "cross_campaign": {
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "rf_35_d6",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 98.016
+      }
+    },
+    {
+      "feature_set_name": "v2_full_hybrid",
+      "model_key": "rf_50_d7_leaf2",
+      "combined_flash_kb": 49.031,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "rf_50_d7_leaf2",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 73.134,
+        "fold_accuracies_pct": [
+          70.37,
+          70.37,
+          75.926,
+          81.132,
+          67.925
+        ],
+        "macro_f1_pct": 68.065,
+        "per_grade_f1_pct": {
+          "0": 85.965,
+          "1": 63.014,
+          "2": 54.545,
+          "3": 52.381,
+          "4": 84.422
+        },
+        "confusion_matrix": [
+          [
+            49,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            23,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            18,
+            8,
+            1
+          ],
+          [
+            0,
+            0,
+            6,
+            22,
+            10
+          ],
+          [
+            0,
+            0,
+            4,
+            16,
+            84
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.134,
+        "quadratic_weighted_kappa": 0.9355,
+        "ripeness_mae_pct": 8.943,
+        "ripeness_rmse_pct": 12.17,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 82.09,
+          "retail_ready_red_orange": 92.537,
+          "standard_commercial": 96.269,
+          "export_long_shelf_life": 85.448
+        },
+        "total_tree_nodes": 2850,
+        "estimated_flash_kb": 44.531
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "rf_50_d7_leaf2",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 288,
+        "estimated_flash_kb": 4.5
+      },
+      "cross_campaign": {
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "rf_50_d7_leaf2",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 98.016
+      }
+    },
+    {
+      "feature_set_name": "v2_full_hybrid",
+      "model_key": "et_35_d7",
+      "combined_flash_kb": 57.625,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "et_35_d7",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 75.0,
+        "fold_accuracies_pct": [
+          75.926,
+          79.63,
+          79.63,
+          77.358,
+          62.264
+        ],
+        "macro_f1_pct": 68.988,
+        "per_grade_f1_pct": {
+          "0": 89.831,
+          "1": 67.606,
+          "2": 54.237,
+          "3": 48.101,
+          "4": 85.167
+        },
+        "confusion_matrix": [
+          [
+            53,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            24,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            8,
+            16,
+            8,
+            2
+          ],
+          [
+            0,
+            0,
+            5,
+            19,
+            14
+          ],
+          [
+            0,
+            0,
+            1,
+            14,
+            89
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.881,
+        "quadratic_weighted_kappa": 0.9453,
+        "ripeness_mae_pct": 9.065,
+        "ripeness_rmse_pct": 11.586,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 80.97,
+          "retail_ready_red_orange": 95.149,
+          "standard_commercial": 96.642,
+          "export_long_shelf_life": 86.194
+        },
+        "total_tree_nodes": 3267,
+        "estimated_flash_kb": 51.047
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "et_35_d7",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 421,
+        "estimated_flash_kb": 6.578
+      },
+      "cross_campaign": {
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "et_35_d7",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 98.016
+      }
+    },
+    {
+      "feature_set_name": "v2_full_hybrid",
+      "model_key": "et_50_d7",
+      "combined_flash_kb": 83.625,
+      "standard_cv": {
+        "batch_mode": "standard",
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "et_50_d7",
+        "n_samples": 268,
+        "n_splits": 5,
+        "class_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "accuracy_pct": 74.627,
+        "fold_accuracies_pct": [
+          74.074,
+          75.926,
+          81.481,
+          77.358,
+          64.151
+        ],
+        "macro_f1_pct": 68.276,
+        "per_grade_f1_pct": {
+          "0": 89.831,
+          "1": 66.667,
+          "2": 54.839,
+          "3": 44.737,
+          "4": 85.308
+        },
+        "confusion_matrix": [
+          [
+            53,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            23,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            17,
+            8,
+            2
+          ],
+          [
+            0,
+            0,
+            6,
+            17,
+            15
+          ],
+          [
+            0,
+            0,
+            1,
+            13,
+            90
+          ]
+        ],
+        "adjacent_accuracy_pct": 98.881,
+        "quadratic_weighted_kappa": 0.9447,
+        "ripeness_mae_pct": 9.079,
+        "ripeness_rmse_pct": 11.646,
+        "recipe_sorting_accuracy_pct": {
+          "canning_sauce_red": 81.343,
+          "retail_ready_red_orange": 94.776,
+          "standard_commercial": 97.015,
+          "export_long_shelf_life": 86.567
+        },
+        "total_tree_nodes": 4716,
+        "estimated_flash_kb": 73.688
+      },
+      "cherry_cv": {
+        "batch_mode": "cherry",
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "et_50_d7",
+        "n_samples": 23,
+        "n_splits": 5,
+        "class_ids": [
+          5,
+          6,
+          7
+        ],
+        "accuracy_pct": 100.0,
+        "fold_accuracies_pct": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "macro_f1_pct": 100.0,
+        "per_grade_f1_pct": {
+          "5": 100.0,
+          "6": 100.0,
+          "7": 100.0
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "adjacent_accuracy_pct": null,
+        "quadratic_weighted_kappa": null,
+        "ripeness_mae_pct": null,
+        "ripeness_rmse_pct": null,
+        "recipe_sorting_accuracy_pct": {
+          "cherry_red_only": 100.0,
+          "cherry_yellow_only": 100.0,
+          "cherry_dark_green_specialty": 100.0,
+          "cherry_red_yellow_mix": 100.0,
+          "cherry_gourmet_trio": 100.0
+        },
+        "total_tree_nodes": 636,
+        "estimated_flash_kb": 9.938
+      },
+      "cross_campaign": {
+        "feature_set_name": "v2_full_hybrid",
+        "model_key": "et_50_d7",
+        "shared_grade_ids": [
+          0,
+          4
+        ],
+        "day1_samples": 126,
+        "day2_samples": 37,
+        "day1_to_day2_accuracy_pct": 100.0,
+        "day2_to_day1_accuracy_pct": 96.032,
+        "mean_cross_campaign_accuracy_pct": 98.016
+      }
+    }
+  ]
+}
