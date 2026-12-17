@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tomato Grading PLC — Field Operator HMI</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="hmi-shell">
+    <!-- Top SCADA Control Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <div>
+          <h1>TOMATO GRADING PLC &bull; FIELD HMI</h1>
+          <div class="subtitle" id="engine-badge">Connecting to native C99/C++17 PLC runtime...</div>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Batch Mode">
+        <button id="btn-mode-standard" class="mode-btn active" type="button">
+          STANDARD TOMATOES
+        </button>
+        <button id="btn-mode-cherry" class="mode-btn" type="button">
+          CHERRY CULTIVARS
+        </button>
+      </div>
+
+      <div class="transport-bar">
+        <button id="btn-belt-toggle" class="ctrl-btn ctrl-primary" type="button">
+          &#9654; RUN BELT
+        </button>
+        <button id="btn-step-1" class="ctrl-btn" type="button">+1 FRUIT</button>
+        <button id="btn-step-10" class="ctrl-btn" type="button">+10 FRUITS</button>
+        <label class="speed-select-wrap">
+          <span>SPEED</span>
+          <select id="belt-speed" aria-label="Belt Playback Speed">
+            <option value="700">1x</option>
+            <option value="260" selected>3x</option>
+            <option value="100">8x</option>
+          </select>
+        </label>
+        <button id="btn-reset" class="ctrl-btn ctrl-danger" type="button">&#8634; RESET</button>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+    <!-- Main Two-Column Touch Console -->
+    <main class="hmi-grid">
+      <!-- Left Column: Buyer Recipe & Acceptance Window -->
+      <section class="panel recipe-panel">
+        <div class="panel-header">
+          <div>
+            <h2>BUYER SORTING RECIPE</h2>
+            <p id="active-recipe-summary" class="recipe-summary-pill">Loading...</p>
+          </div>
+          <span id="mask-badge" class="mono-badge">MASK 0x00</span>
+        </div>
+
+        <div class="block-label">1-TAP BUYER PRESETS</div>
+        <div id="preset-grid" class="preset-grid"></div>
+
+        <!-- STANDARD MODE: Continuous Ripeness Color Spectrum -->
+        <div id="standard-controls" class="mode-controls">
+          <div class="block-label">RIPENESS ACCEPTANCE WINDOW (0% &ndash; 100%)</div>
+
+          <div class="spectrum-wrap">
+            <div class="spectrum-bar">
+              <div id="spectrum-window" class="spectrum-window"></div>
+            </div>
+            <div class="spectrum-ticks">
+              <span>0% Green</span>
+              <span>25% Yel-Grn</span>
+              <span>50% Org-Yel</span>
+              <span>75% Red-Org</span>
+              <span>100% Full Red</span>
+            </div>
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-head">
+              <label for="slider-min-ripeness">MINIMUM RIPENESS (KEEP &ge;)</label>
+              <strong id="min-ripeness-readout" class="readout-val">70%</strong>
+            </div>
+            <input
+              id="slider-min-ripeness"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value="70"
+            />
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-head">
+              <label for="slider-max-ripeness">MAXIMUM RIPENESS CAP (KEEP &le;)</label>
+              <strong id="max-ripeness-readout" class="readout-val">100%</strong>
+            </div>
+            <input
+              id="slider-max-ripeness"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value="100"
+            />
+          </div>
+        </div>
+
+        <!-- CHERRY MODE: Multi-Select Cultivar Color Cards -->
+        <div id="cherry-controls" class="mode-controls hidden">
+          <div class="block-label">
+            CHERRY CULTIVAR COLOR SELECTION (NO RIPENESS % &mdash; SELECT COLORS TO KEEP)
+          </div>
+          <div id="cherry-color-grid" class="cherry-color-grid"></div>
+        </div>
+
+        <!-- Safety Guards -->
+        <div class="guards-row">
+          <label class="toggle-card">
+            <input id="chk-eject-anomaly" type="checkbox" checked />
+            <span>Eject Batch Size Anomaly (&le;12 std)</span>
+          </label>
+          <div class="slider-card slider-compact">
+            <div class="slider-head">
+              <label for="slider-min-conf">MIN CONFIDENCE</label>
+              <strong id="min-conf-readout" class="readout-val">0%</strong>
+            </div>
+            <input id="slider-min-conf" type="range" min="0" max="90" step="5" value="0" />
+          </div>
+        </div>
+
+        <!-- Instant What-If Yield Preview -->
+        <div class="yield-preview-box">
+          <div class="yield-head">
+            <span class="block-label">FIELD LOT YIELD PREVIEW (REAL SENSOR DATASET)</span>
+            <strong id="preview-yield-text" class="yield-pct-text">0.0% KEEP</strong>
+          </div>
+          <div class="yield-track">
+            <div id="preview-keep-bar" class="yield-fill-keep"></div>
+          </div>
+          <div id="preview-grade-chips" class="grade-chips"></div>
+        </div>
+
+        <details class="plc-regs-details">
+          <summary>PLC C STRUCT REGISTERS (LIVE MEMORY MAP)</summary>
+          <pre id="plc-registers-json" class="plc-regs-code"></pre>
+        </details>
+      </section>
+
+      <!-- Right Column: Live Multi-Lane Telemetry & Actuation Log -->
+      <section class="panel telemetry-panel">
+        <div class="panel-header">
+          <h2>LIVE MULTI-LANE PLC TELEMETRY</h2>
+          <span id="latency-badge" class="mono-badge">LATENCY -- &mu;s</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">VALID FRUITS</span>
+            <strong id="kpi-valid" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-keep">
+            <span class="kpi-label">KEPT / YIELD</span>
+            <strong id="kpi-kept" class="kpi-value">0 (0.0%)</strong>
+          </div>
+          <div class="kpi-card kpi-eject">
+            <span class="kpi-label">PNEUMATIC EJECTS</span>
+            <strong id="kpi-ejected" class="kpi-value">0 (0.0%)</strong>
+          </div>
+          <div class="kpi-card kpi-warn">
+            <span class="kpi-label">BELT NOISE / ANOMALY</span>
+            <strong id="kpi-anomalies" class="kpi-value">0 / 0</strong>
+          </div>
+        </div>
+
+        <!-- Last Fruit Inspection Card -->
+        <div id="last-fruit-card" class="last-fruit-card">
+          <div class="last-fruit-empty">
+            Press <strong>+1 FRUIT</strong> or <strong>RUN BELT</strong> to stream raw optical slices through the native C/C++17 PLC engine.
+          </div>
+        </div>
+
+        <!-- Live Pneumatic Actuation Table -->
+        <div class="block-label">PNEUMATIC ACTUATION LOG (LATEST 25 FRUITS)</div>
+        <div class="log-table-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Lane / Nozzle</th>
+                <th>Predicted Grade</th>
+                <th>Ripeness / Cultivar</th>
+                <th>Conf.</th>
+                <th>Action</th>
+                <th>Reason / Trigger</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

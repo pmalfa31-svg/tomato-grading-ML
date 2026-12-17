@@ -16,6 +16,7 @@ from tomato_grading.evaluation import (
     run_ablation_benchmark,
 )
 from tomato_grading.features import FEATURE_SETS
+from tomato_grading.hmi import HmiPlcController, create_hmi_app
 from tomato_grading.modeling import (
     CANDIDATE_MODELS,
     DEFAULT_FEATURE_SET,
@@ -449,3 +450,26 @@ def export_plc_cmd(
                     f"Native inference latency: STANDARD(C)={lat_std:.2f} us | "
                     f"STANDARD(C++17)={lat_cpp:.2f} us | CHERRY(C)={lat_chr:.2f} us"
                 )
+
+
+@main.command("hmi")
+@click.option("--host", default="127.0.0.1", show_default=True, help="Bind host address.")
+@click.option("--port", default=8000, type=int, show_default=True, help="HTTP listen port.")
+@click.option(
+    "--repo-root",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+    help="Repository root directory (auto-detected if omitted).",
+)
+def hmi_cmd(host: str, port: int, repo_root: Path | None) -> None:
+    """Launch the Field Operator Touchscreen HMI backed by the native C/C++17 PLC."""
+    import uvicorn
+
+    root = resolve_repo_root(repo_root)
+    controller = HmiPlcController(repo_root=root)
+    app = create_hmi_app(controller)
+    click.echo(f"Starting Field Operator HMI at http://{host}:{port}")
+    try:
+        uvicorn.run(app, host=host, port=port, log_level="info")
+    finally:
+        controller.close()

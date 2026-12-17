@@ -49,7 +49,7 @@ tomato-grading = "tomato_grading.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-tomato_grading = ["py.typed"]
+tomato_grading = ["py.typed", "hmi/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
