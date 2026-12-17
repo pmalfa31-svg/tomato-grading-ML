@@ -1,17 +1,42 @@
-# Ambienti virtuali Python
-venv/
-/venv/
+# Python virtual environments & caches
 .venv/
+venv/
 env/
-*.pyc
 __pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# File di sistema
+# Packaging & build artifacts
+build/
+dist/
+*.egg-info/
+
+# Compiled native C/C++ libraries & intermediates
+*.dll
+*.so
+*.dylib
+*.obj
+*.o
+*.a
+*.lib
+*.exp
+*.exe
+*.out
+
+# Trained model binaries (regenerated from raw campaigns)
+models/*.joblib
+models/*.pkl
+
+# Embedded / PlatformIO
+.pio/
+
+# OS & editor files
 .DS_Store
 Thumbs.db
-
-# Modelli allenati (binari, rigenerabili con 'python3 src/train_model.py')
-# I metadata .json restano tracciati: sono piccoli, leggibili, utili per
-# sapere quando/su quanti campioni e' stato allenato l'ultimo modello
-# senza dover scaricare/aprire il binario.
-models/*.pkl
+.vscode/
+.idea/
