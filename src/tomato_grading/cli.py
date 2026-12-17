@@ -6,7 +6,8 @@ from pathlib import Path
 
 import click
 
-from tomato_grading.domain import GRADES, grades_for_batch
+from tomato_grading.dataset import build_feature_dataset, export_processed_dataset
+from tomato_grading.domain import GRADE_BY_ID, GRADES, grades_for_batch
 from tomato_grading.recipes import BUYER_PRESETS, evaluate_sorting_decision, get_buyer_preset
 from tomato_grading.schema import validate_raw_data_against_schema
 
@@ -23,15 +24,16 @@ def info_cmd() -> None:
     for spec in GRADES:
         click.echo(
             f"  [{spec.grade_id}] {spec.code:<14} | batch={spec.batch_mode.value:<8} | "
-            f"prefix={spec.csv_prefix} | anchor={spec.ripeness_anchor_pct:5.1f}% | {spec.name}"
+            f"prefix={spec.csv_prefix} | {spec.ripeness_anchor_pct:3.0f}% "
+            f"({spec.color_label:<13}) | {spec.name}"
         )
 
     click.echo("\n=== Buyer Recipe Presets ===")
     for recipe in BUYER_PRESETS.values():
         click.echo(
             f"  - {recipe.recipe_id:<26} | batch={recipe.batch_mode.value:<8} | "
-            f"ripeness=[{recipe.min_ripeness_pct:4.0f}%, {recipe.max_ripeness_pct:4.0f}%] | "
-            f"grades={list(recipe.allowed_grade_ids)}"
+            f"ripeness=[{recipe.min_ripeness_pct:3.0f}%, {recipe.max_ripeness_pct:3.0f}%] | "
+            f"grades={list(recipe.allowed_grade_ids)} | {recipe.name}"
         )
 
 
@@ -61,6 +63,44 @@ def validate_schema_cmd(repo_root: Path | None) -> None:
 
     if not report.passed:
         raise click.ClickException("One or more raw telemetry files failed schema validation.")
+
+
+@main.command("build-dataset")
+@click.option(
+    "--repo-root",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+    help="Repository root directory (auto-detected if omitted).",
+)
+@click.option(
+    "--output-dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=None,
+    help="Output directory for tomato_features_v2.csv and dataset_summary.json.",
+)
+def build_dataset_cmd(repo_root: Path | None, output_dir: Path | None) -> None:
+    """Stream raw campaign CSVs in O(1) memory and export the processed v2 dataset."""
+    csv_path, summary_path = export_processed_dataset(repo_root=repo_root, output_dir=output_dir)
+    _, summary = build_feature_dataset(repo_root=repo_root)
+
+    click.echo(
+        f"Processed dataset exported: {csv_path}\n"
+        f"Summary exported:           {summary_path}\n"
+        f"Raw slices={summary.total_raw_slices} | Transits={summary.total_transits} | "
+        f"Discarded belt={summary.discarded_belt_transits} | "
+        f"Valid fruits={summary.valid_fruit_samples} | "
+        f"Features={len(summary.feature_columns)}"
+    )
+    click.echo("Campaign breakdown:")
+    for cid, count in summary.samples_by_campaign.items():
+        click.echo(f"  - {cid}: {count} valid fruits")
+    click.echo("Grade breakdown:")
+    for gid, count in sorted(summary.samples_by_grade.items()):
+        spec = GRADE_BY_ID[gid]
+        click.echo(
+            f"  [{gid}] {spec.code:<14} ({spec.color_label:<13} | "
+            f"{spec.ripeness_anchor_pct:3.0f}%): {count}"
+        )
 
 
 @main.command("simulate-recipe")
@@ -129,6 +169,7 @@ def simulate_recipe_cmd(
             recipe=recipe,
         )
         click.echo(
-            f"  [{spec.grade_id}] {spec.code:<14} | ripeness={decision.ripeness_pct:5.1f}% | "
+            f"  [{spec.grade_id}] {spec.code:<14} | ripeness={decision.ripeness_pct:3.0f}% "
+            f"({decision.ripeness_color_stage:<13}) | "
             f"action={decision.action.value.upper():<5} | reason={decision.reason.value}"
         )

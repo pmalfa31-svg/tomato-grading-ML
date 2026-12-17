@@ -11,6 +11,7 @@ from tomato_grading.domain import (
     BatchMode,
     all_grades_mask_for_batch,
     compute_ripeness_pct,
+    describe_ripeness_color,
     grade_ids_for_batch,
     grades_to_bitmask,
 )
@@ -31,6 +32,7 @@ def test_taxonomy_covers_all_8_grades_and_unique_prefixes() -> None:
     assert len(GRADE_BY_PREFIX) == 8
     assert set(grade_ids_for_batch(BatchMode.STANDARD)) == {0, 1, 2, 3, 4}
     assert set(grade_ids_for_batch(BatchMode.CHERRY)) == {5, 6, 7}
+    assert all(g.color_label for g in GRADES)
 
 
 def test_batch_mode_plc_codes_are_distinct() -> None:
@@ -38,10 +40,21 @@ def test_batch_mode_plc_codes_are_distinct() -> None:
     assert BatchMode.CHERRY.plc_code == 1
 
 
-def test_standard_ripeness_anchors_are_strictly_increasing() -> None:
+def test_standard_ripeness_anchors_are_intuitive_round_quarters() -> None:
     anchors = [GRADE_BY_ID[gid].ripeness_anchor_pct for gid in range(5)]
-    assert anchors == sorted(anchors)
-    assert len(set(anchors)) == 5
+    assert anchors == [0.0, 25.0, 50.0, 75.0, 100.0]
+
+
+def test_describe_ripeness_color_maps_percentages_to_fruit_colors() -> None:
+    assert describe_ripeness_color(0.0, BatchMode.STANDARD) == "Green"
+    assert describe_ripeness_color(25.0, BatchMode.STANDARD) == "Yellow-Green"
+    assert describe_ripeness_color(50.0, BatchMode.STANDARD) == "Orange-Yellow"
+    assert describe_ripeness_color(75.0, BatchMode.STANDARD) == "Red-Orange"
+    assert describe_ripeness_color(100.0, BatchMode.STANDARD) == "Full Red"
+    assert describe_ripeness_color(0.0, BatchMode.CHERRY) == "Dark Green"
+    assert describe_ripeness_color(100.0, BatchMode.CHERRY) == "Ripe Cherry"
+    with pytest.raises(ValueError, match="ripeness_pct"):
+        describe_ripeness_color(120.0, BatchMode.STANDARD)
 
 
 def test_grades_to_bitmask_and_invalid_grade() -> None:
@@ -53,14 +66,15 @@ def test_grades_to_bitmask_and_invalid_grade() -> None:
 
 
 def test_compute_ripeness_pct_blends_probabilities_continuously() -> None:
+    # Equal blend between Orange-Yellow (50%) and Red-Orange (75%) => 62.5%
     pct = compute_ripeness_pct({2: 0.5, 3: 0.5}, BatchMode.STANDARD)
-    assert pct == pytest.approx(66.5)
-    assert compute_ripeness_pct({4: 1.0}, BatchMode.STANDARD) == pytest.approx(96.0)
+    assert pct == pytest.approx(62.5)
+    assert compute_ripeness_pct({4: 1.0}, BatchMode.STANDARD) == pytest.approx(100.0)
 
 
 def test_compute_ripeness_pct_normalizes_unnormalized_weights() -> None:
     pct = compute_ripeness_pct({3: 2.0, 4: 2.0}, BatchMode.STANDARD)
-    assert pct == pytest.approx((78.0 + 96.0) / 2.0)
+    assert pct == pytest.approx((75.0 + 100.0) / 2.0)
 
 
 def test_compute_ripeness_pct_rejects_invalid_inputs() -> None:
@@ -81,21 +95,23 @@ def test_batch_size_consistency_exact_boundary_at_12() -> None:
     assert check_batch_size_consistency(BatchMode.STANDARD, 12.1) is True
 
 
-def test_canning_sauce_preset_requires_mature_red_level_ripeness() -> None:
+def test_canning_sauce_preset_requires_full_red_90_percent() -> None:
     recipe = get_buyer_preset("canning_sauce_red")
     dec_light_red = evaluate_sorting_decision(
         BatchMode.STANDARD, {3: 1.0}, transit_len=24.0, valid_slices=7, recipe=recipe
     )
     assert dec_light_red.action is DecisionAction.EJECT
     assert dec_light_red.reason is RejectionReason.BELOW_MIN_RIPENESS
+    assert dec_light_red.predicted_color_label == "Red-Orange"
 
     dec_mature = evaluate_sorting_decision(
         BatchMode.STANDARD, {4: 1.0}, transit_len=24.0, valid_slices=7, recipe=recipe
     )
     assert dec_mature.action is DecisionAction.KEEP
+    assert dec_mature.ripeness_color_stage == "Full Red"
 
 
-def test_field_threshold_70_percent_keeps_light_red_and_mature_red_only() -> None:
+def test_field_threshold_70_percent_keeps_red_orange_and_full_red() -> None:
     recipe = get_buyer_preset("retail_ready_red_orange").with_ripeness_window(70.0, 100.0)
 
     dec_light_red = evaluate_sorting_decision(
@@ -103,6 +119,7 @@ def test_field_threshold_70_percent_keeps_light_red_and_mature_red_only() -> Non
     )
     assert dec_light_red.action is DecisionAction.KEEP
     assert dec_light_red.reason is RejectionReason.NONE
+    assert dec_light_red.ripeness_color_stage == "Red-Orange"
 
     dec_red = evaluate_sorting_decision(
         BatchMode.STANDARD, {4: 1.0}, transit_len=24.0, valid_slices=7, recipe=recipe
@@ -115,14 +132,23 @@ def test_field_threshold_70_percent_keeps_light_red_and_mature_red_only() -> Non
     assert dec_turning.action is DecisionAction.EJECT
     assert dec_turning.reason is RejectionReason.BELOW_MIN_RIPENESS
 
-    dec_border = evaluate_sorting_decision(
+    # 80% Red-Orange (75%) + 20% Orange-Yellow (50%) => 70.0% -> KEEP
+    dec_exact_70 = evaluate_sorting_decision(
+        BatchMode.STANDARD, {2: 0.2, 3: 0.8}, transit_len=24.0, valid_slices=7, recipe=recipe
+    )
+    assert dec_exact_70.ripeness_pct == pytest.approx(70.0)
+    assert dec_exact_70.action is DecisionAction.KEEP
+
+    # 70% Red-Orange (75%) + 30% Orange-Yellow (50%) => 67.5% -> EJECT
+    dec_below_70 = evaluate_sorting_decision(
         BatchMode.STANDARD, {2: 0.3, 3: 0.7}, transit_len=24.0, valid_slices=7, recipe=recipe
     )
-    assert dec_border.ripeness_pct == pytest.approx(71.1)
-    assert dec_border.action is DecisionAction.KEEP
+    assert dec_below_70.ripeness_pct == pytest.approx(67.5)
+    assert dec_below_70.action is DecisionAction.EJECT
+    assert dec_below_70.reason is RejectionReason.BELOW_MIN_RIPENESS
 
 
-def test_standard_commercial_preset_keeps_turning_to_red() -> None:
+def test_standard_commercial_preset_keeps_orange_yellow_to_red() -> None:
     recipe = get_buyer_preset("standard_commercial")
     assert evaluate_sorting_decision(
         BatchMode.STANDARD, {2: 1.0}, transit_len=20.0, valid_slices=6, recipe=recipe
@@ -132,7 +158,7 @@ def test_standard_commercial_preset_keeps_turning_to_red() -> None:
     ).reason is RejectionReason.GRADE_EXCLUDED
 
 
-def test_export_band_ejects_overripe_mature_red() -> None:
+def test_export_band_ejects_overripe_full_red() -> None:
     recipe = get_buyer_preset("export_long_shelf_life")
     dec_mature = evaluate_sorting_decision(
         BatchMode.STANDARD, {4: 1.0}, transit_len=24.0, valid_slices=7, recipe=recipe
@@ -145,8 +171,8 @@ def test_export_band_ejects_overripe_mature_red() -> None:
         name="Band Only",
         description="Test upper cap",
         batch_mode=BatchMode.STANDARD,
-        min_ripeness_pct=45.0,
-        max_ripeness_pct=84.0,
+        min_ripeness_pct=40.0,
+        max_ripeness_pct=85.0,
         allowed_grades_mask=all_grades_mask_for_batch(BatchMode.STANDARD),
     )
     dec_overripe = evaluate_sorting_decision(

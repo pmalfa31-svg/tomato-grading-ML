@@ -27,6 +27,7 @@ class GradeSpec:
     csv_prefix: str
     code: str
     name: str
+    color_label: str
     batch_mode: BatchMode
     ordinal_stage: int | None
     ripeness_anchor_pct: float
@@ -40,10 +41,11 @@ GRADES: tuple[GradeSpec, ...] = (
         csv_prefix="01",
         code="STD_GREEN",
         name="Green (Unripe)",
+        color_label="Green",
         batch_mode=BatchMode.STANDARD,
         ordinal_stage=0,
-        ripeness_anchor_pct=10.0,
-        ripeness_band_pct=(0.0, 20.0),
+        ripeness_anchor_pct=0.0,
+        ripeness_band_pct=(0.0, 15.0),
         description="Unripe green standard tomato prior to color break.",
     ),
     GradeSpec(
@@ -51,10 +53,11 @@ GRADES: tuple[GradeSpec, ...] = (
         csv_prefix="02",
         code="STD_BREAKER",
         name="Yellow-Green (Breaker)",
+        color_label="Yellow-Green",
         batch_mode=BatchMode.STANDARD,
         ordinal_stage=1,
-        ripeness_anchor_pct=30.0,
-        ripeness_band_pct=(20.0, 42.0),
+        ripeness_anchor_pct=25.0,
+        ripeness_band_pct=(15.0, 40.0),
         description="Early breaker stage with first yellow-green chlorophyll fade.",
     ),
     GradeSpec(
@@ -62,10 +65,11 @@ GRADES: tuple[GradeSpec, ...] = (
         csv_prefix="03",
         code="STD_TURNING",
         name="Orange-Yellow (Turning)",
+        color_label="Orange-Yellow",
         batch_mode=BatchMode.STANDARD,
         ordinal_stage=2,
-        ripeness_anchor_pct=55.0,
-        ripeness_band_pct=(42.0, 68.0),
+        ripeness_anchor_pct=50.0,
+        ripeness_band_pct=(40.0, 65.0),
         description="Mid-turning fruit suitable for long-transit shelf ripening.",
     ),
     GradeSpec(
@@ -73,21 +77,23 @@ GRADES: tuple[GradeSpec, ...] = (
         csv_prefix="04",
         code="STD_LIGHT_RED",
         name="Red-Orange (Light Red)",
+        color_label="Red-Orange",
         batch_mode=BatchMode.STANDARD,
         ordinal_stage=3,
-        ripeness_anchor_pct=78.0,
-        ripeness_band_pct=(68.0, 88.0),
+        ripeness_anchor_pct=75.0,
+        ripeness_band_pct=(65.0, 85.0),
         description="Pre-ripe red-orange fruit ideal for retail distribution.",
     ),
     GradeSpec(
         grade_id=4,
         csv_prefix="05",
         code="STD_MATURE_RED",
-        name="Mature Red",
+        name="Full Red (Mature)",
+        color_label="Full Red",
         batch_mode=BatchMode.STANDARD,
         ordinal_stage=4,
-        ripeness_anchor_pct=96.0,
-        ripeness_band_pct=(88.0, 100.0),
+        ripeness_anchor_pct=100.0,
+        ripeness_band_pct=(85.0, 100.0),
         description="Fully ripe red tomato ready for immediate consumption or processing.",
     ),
     GradeSpec(
@@ -95,10 +101,11 @@ GRADES: tuple[GradeSpec, ...] = (
         csv_prefix="13",
         code="CHR_YELLOW",
         name="Yellow Cherry",
+        color_label="Ripe Yellow",
         batch_mode=BatchMode.CHERRY,
         ordinal_stage=None,
-        ripeness_anchor_pct=90.0,
-        ripeness_band_pct=(75.0, 100.0),
+        ripeness_anchor_pct=100.0,
+        ripeness_band_pct=(70.0, 100.0),
         description="Ripe yellow cherry cultivar.",
     ),
     GradeSpec(
@@ -106,10 +113,11 @@ GRADES: tuple[GradeSpec, ...] = (
         csv_prefix="15",
         code="CHR_RED",
         name="Red Cherry",
+        color_label="Ripe Red",
         batch_mode=BatchMode.CHERRY,
         ordinal_stage=None,
-        ripeness_anchor_pct=95.0,
-        ripeness_band_pct=(80.0, 100.0),
+        ripeness_anchor_pct=100.0,
+        ripeness_band_pct=(70.0, 100.0),
         description="Ripe red cherry cultivar.",
     ),
     GradeSpec(
@@ -117,10 +125,11 @@ GRADES: tuple[GradeSpec, ...] = (
         csv_prefix="16",
         code="CHR_DARK_GREEN",
         name="Dark Green Mottled Cherry",
+        color_label="Dark Green",
         batch_mode=BatchMode.CHERRY,
         ordinal_stage=None,
-        ripeness_anchor_pct=20.0,
-        ripeness_band_pct=(0.0, 45.0),
+        ripeness_anchor_pct=0.0,
+        ripeness_band_pct=(0.0, 40.0),
         description="Unripe or dark-mottled cherry tomato (specialty / reject case).",
     ),
 )
@@ -152,6 +161,28 @@ def grades_to_bitmask(grade_ids: Iterable[int]) -> int:
 def all_grades_mask_for_batch(batch_mode: BatchMode) -> int:
     """Return the bitmask enabling every grade valid for the given BatchMode."""
     return grades_to_bitmask(grade_ids_for_batch(batch_mode))
+
+
+def describe_ripeness_color(
+    ripeness_pct: float,
+    batch_mode: BatchMode = BatchMode.STANDARD,
+) -> str:
+    """Map a continuous ripeness percentage (0..100) to an intuitive color stage label."""
+    if not (0.0 <= ripeness_pct <= 100.0):
+        raise ValueError(f"ripeness_pct must be in [0, 100], got {ripeness_pct}")
+
+    if batch_mode is BatchMode.CHERRY:
+        return "Dark Green" if ripeness_pct < 50.0 else "Ripe Cherry"
+
+    if ripeness_pct < 15.0:
+        return "Green"
+    if ripeness_pct < 40.0:
+        return "Yellow-Green"
+    if ripeness_pct < 65.0:
+        return "Orange-Yellow"
+    if ripeness_pct < 85.0:
+        return "Red-Orange"
+    return "Full Red"
 
 
 def compute_ripeness_pct(

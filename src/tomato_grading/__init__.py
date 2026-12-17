@@ -1,5 +1,11 @@
 """Industrial multi-spectral optical tomato grading and PLC recipe platform."""
 
+from tomato_grading.dataset import (
+    DatasetBuildSummary,
+    build_feature_dataset,
+    export_processed_dataset,
+    stream_csv_file,
+)
 from tomato_grading.domain import (
     GRADE_BY_ID,
     GRADE_BY_PREFIX,
@@ -8,9 +14,20 @@ from tomato_grading.domain import (
     GradeSpec,
     all_grades_mask_for_batch,
     compute_ripeness_pct,
+    describe_ripeness_color,
     grade_ids_for_batch,
     grades_for_batch,
     grades_to_bitmask,
+)
+from tomato_grading.features import (
+    ALL_FEATURE_COLUMNS,
+    EPSILON,
+    FEATURE_SETS,
+    METADATA_COLUMNS,
+    V1_LEGACY_18_FEATURES,
+    V2_FULL_HYBRID_FEATURES,
+    V2_INVARIANT_SPECTRAL_FEATURES,
+    get_feature_columns,
 )
 from tomato_grading.recipes import (
     BUYER_PRESETS,
@@ -33,36 +50,65 @@ from tomato_grading.schema import (
     load_sensor_schema,
     validate_raw_data_against_schema,
 )
+from tomato_grading.streaming import (
+    ENCODER_MODULO,
+    CompletedTransit,
+    LaneAccumulator,
+    MultiLaneStreamProcessor,
+    RawSensorSlice,
+    WelfordStats,
+    encoder_delta_u16,
+)
 
 __version__ = "2.0.0a1"
 
 __all__ = [
+    "ALL_FEATURE_COLUMNS",
     "BUYER_PRESETS",
     "BatchMode",
     "CampaignEntry",
     "CampaignFileEntry",
     "CampaignsManifest",
     "ColumnSpec",
+    "CompletedTransit",
+    "DatasetBuildSummary",
     "DecisionAction",
+    "ENCODER_MODULO",
+    "EPSILON",
+    "FEATURE_SETS",
     "GRADE_BY_ID",
     "GRADE_BY_PREFIX",
     "GRADES",
     "GradeSpec",
+    "LaneAccumulator",
+    "METADATA_COLUMNS",
+    "MultiLaneStreamProcessor",
+    "RawSensorSlice",
     "RejectionReason",
     "SchemaValidationReport",
     "SensorFrameSchema",
     "SortingDecision",
     "SortingRecipe",
+    "V1_LEGACY_18_FEATURES",
+    "V2_FULL_HYBRID_FEATURES",
+    "V2_INVARIANT_SPECTRAL_FEATURES",
+    "WelfordStats",
     "__version__",
     "all_grades_mask_for_batch",
+    "build_feature_dataset",
     "check_batch_size_consistency",
     "compute_ripeness_pct",
+    "describe_ripeness_color",
+    "encoder_delta_u16",
     "evaluate_sorting_decision",
+    "export_processed_dataset",
     "get_buyer_preset",
+    "get_feature_columns",
     "grade_ids_for_batch",
     "grades_for_batch",
     "grades_to_bitmask",
     "load_campaigns_manifest",
     "load_sensor_schema",
+    "stream_csv_file",
     "validate_raw_data_against_schema",
 ]
