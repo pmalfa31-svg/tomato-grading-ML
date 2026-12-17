@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -63,17 +63,18 @@ class SortingRecipe:
     """
     Buyer-configurable sorting recipe applied by the PLC runtime and HMI.
 
-    Allows field operators to set continuous ripeness thresholds (e.g. keep
-    fruits with ripeness >= 70%), upper export ripeness caps, grade bitmasks
-    (e.g. red-only vs yellow+red cherry), and confidence/size safety guards.
+    - Standard batches filter by continuous ripeness percentage window [min, max]
+      and allowed grade bitmask (e.g. keep >= 70% ripeness).
+    - Cherry batches filter strictly by allowed cultivar color bitmask (Yellow, Red,
+      Dark Green Specialty) with ripeness percentages set to None.
     """
 
     recipe_id: str
     name: str
     description: str
     batch_mode: BatchMode
-    min_ripeness_pct: float = 70.0
-    max_ripeness_pct: float = 100.0
+    min_ripeness_pct: float | None = 70.0
+    max_ripeness_pct: float | None = 100.0
     allowed_grades_mask: int = 0xFF
     min_confidence: float = 0.0
     eject_on_size_anomaly: bool = True
@@ -83,11 +84,22 @@ class SortingRecipe:
     def __post_init__(self) -> None:
         if not self.recipe_id.strip():
             raise ValueError("recipe_id must be non-empty")
-        if not (0.0 <= self.min_ripeness_pct <= self.max_ripeness_pct <= 100.0):
-            raise ValueError(
-                f"Invalid ripeness window [{self.min_ripeness_pct}, {self.max_ripeness_pct}]; "
-                "must satisfy 0 <= min <= max <= 100"
-            )
+        if self.batch_mode is BatchMode.STANDARD:
+            if self.min_ripeness_pct is None or self.max_ripeness_pct is None:
+                raise ValueError(
+                    "Standard recipes must specify both min_ripeness_pct and max_ripeness_pct"
+                )
+            if not (0.0 <= self.min_ripeness_pct <= self.max_ripeness_pct <= 100.0):
+                raise ValueError(
+                    f"Invalid ripeness window [{self.min_ripeness_pct}, "
+                    f"{self.max_ripeness_pct}]; must satisfy 0 <= min <= max <= 100"
+                )
+        else:
+            if self.min_ripeness_pct is not None or self.max_ripeness_pct is not None:
+                raise ValueError(
+                    "Cherry recipes select by cultivar color mask and must not set "
+                    "ripeness percentages"
+                )
         if not (0.0 <= self.min_confidence <= 1.0):
             raise ValueError(f"min_confidence must be in [0, 1], got {self.min_confidence}")
         if self.standard_min_transit_len < 0.0 or self.cherry_max_transit_len < 0.0:
@@ -98,6 +110,37 @@ class SortingRecipe:
                 f"allowed_grades_mask=0x{self.allowed_grades_mask:02X} enables no grades for "
                 f"batch_mode={self.batch_mode.value!r}"
             )
+
+    @classmethod
+    def for_cherry_colors(
+        cls,
+        grade_ids: Iterable[int],
+        *,
+        recipe_id: str = "custom_cherry",
+        name: str = "Custom Cherry Colors",
+        description: str = "Custom cherry cultivar color selection.",
+        min_confidence: float = 0.0,
+        eject_on_size_anomaly: bool = True,
+    ) -> SortingRecipe:
+        """Build a Cherry recipe selecting the requested cultivar grade IDs (5, 6, 7)."""
+        ids = tuple(grade_ids)
+        valid_cherry = set(grade_ids_for_batch(BatchMode.CHERRY))
+        if not ids or not set(ids).issubset(valid_cherry):
+            raise ValueError(
+                f"Cherry color selection requires non-empty subset of {sorted(valid_cherry)}, "
+                f"got {ids!r}"
+            )
+        return cls(
+            recipe_id=recipe_id,
+            name=name,
+            description=description,
+            batch_mode=BatchMode.CHERRY,
+            min_ripeness_pct=None,
+            max_ripeness_pct=None,
+            allowed_grades_mask=grades_to_bitmask(ids),
+            min_confidence=min_confidence,
+            eject_on_size_anomaly=eject_on_size_anomaly,
+        )
 
     def allows_grade(self, grade_id: int) -> bool:
         """Return True if the bitmask permits the specified grade ID."""
@@ -117,7 +160,12 @@ class SortingRecipe:
         min_ripeness_pct: float,
         max_ripeness_pct: float | None = None,
     ) -> SortingRecipe:
-        """Return a copy of this recipe with an updated ripeness threshold window."""
+        """Return a copy of a Standard recipe with an updated ripeness threshold window."""
+        if self.batch_mode is BatchMode.CHERRY:
+            raise ValueError(
+                "Cannot set a ripeness percentage window on a Cherry recipe; "
+                "use with_allowed_grades() to select cultivar colors instead."
+            )
         return SortingRecipe(
             recipe_id=self.recipe_id,
             name=self.name,
@@ -134,12 +182,40 @@ class SortingRecipe:
             cherry_max_transit_len=self.cherry_max_transit_len,
         )
 
+    def with_allowed_grades(self, grade_ids: Iterable[int]) -> SortingRecipe:
+        """Return a copy of this recipe with an updated allowed grade/color bitmask."""
+        valid = set(grade_ids_for_batch(self.batch_mode))
+        ids = tuple(grade_ids)
+        if not ids or not set(ids).issubset(valid):
+            raise ValueError(
+                f"Expected non-empty subset of {sorted(valid)} for "
+                f"batch_mode={self.batch_mode.value!r}, got {ids!r}"
+            )
+        return SortingRecipe(
+            recipe_id=self.recipe_id,
+            name=self.name,
+            description=self.description,
+            batch_mode=self.batch_mode,
+            min_ripeness_pct=self.min_ripeness_pct,
+            max_ripeness_pct=self.max_ripeness_pct,
+            allowed_grades_mask=grades_to_bitmask(ids),
+            min_confidence=self.min_confidence,
+            eject_on_size_anomaly=self.eject_on_size_anomaly,
+            standard_min_transit_len=self.standard_min_transit_len,
+            cherry_max_transit_len=self.cherry_max_transit_len,
+        )
+
     def to_plc_registers(self) -> dict[str, int | float]:
         """Serialize recipe parameters into flat numeric fields matching the PLC C struct."""
         return {
             "batch_mode": self.batch_mode.plc_code,
-            "min_ripeness_pct": float(self.min_ripeness_pct),
-            "max_ripeness_pct": float(self.max_ripeness_pct),
+            "use_ripeness_window": 1 if self.batch_mode is BatchMode.STANDARD else 0,
+            "min_ripeness_pct": (
+                float(self.min_ripeness_pct) if self.min_ripeness_pct is not None else -1.0
+            ),
+            "max_ripeness_pct": (
+                float(self.max_ripeness_pct) if self.max_ripeness_pct is not None else -1.0
+            ),
             "allowed_grades_mask": int(self.allowed_grades_mask & 0xFF),
             "min_confidence": float(self.min_confidence),
             "eject_on_size_anomaly": 1 if self.eject_on_size_anomaly else 0,
@@ -175,8 +251,8 @@ class SortingDecision:
     predicted_grade_id: int
     predicted_grade_code: str
     predicted_color_label: str
-    ripeness_pct: float
-    ripeness_color_stage: str
+    ripeness_pct: float | None
+    ripeness_color_stage: str | None
     confidence: float
     size_anomaly: bool
 
@@ -196,8 +272,8 @@ def evaluate_sorting_decision(
     2. BATCH_SIZE_ANOMALY (if recipe.eject_on_size_anomaly is enabled)
     3. LOW_CONFIDENCE (top class probability < recipe.min_confidence)
     4. GRADE_EXCLUDED (top grade bit unset in recipe.allowed_grades_mask)
-    5. BELOW_MIN_RIPENESS (ripeness_pct < recipe.min_ripeness_pct)
-    6. ABOVE_MAX_RIPENESS (ripeness_pct > recipe.max_ripeness_pct)
+    5. BELOW_MIN_RIPENESS (Standard batches only: ripeness_pct < recipe.min_ripeness_pct)
+    6. ABOVE_MAX_RIPENESS (Standard batches only: ripeness_pct > recipe.max_ripeness_pct)
     7. KEEP
     """
     if recipe.batch_mode is not batch_mode:
@@ -292,7 +368,11 @@ def evaluate_sorting_decision(
             size_anomaly=size_anomaly,
         )
 
-    if ripeness_pct < recipe.min_ripeness_pct:
+    if (
+        ripeness_pct is not None
+        and recipe.min_ripeness_pct is not None
+        and ripeness_pct < recipe.min_ripeness_pct
+    ):
         return SortingDecision(
             action=DecisionAction.EJECT,
             reason=RejectionReason.BELOW_MIN_RIPENESS,
@@ -305,7 +385,11 @@ def evaluate_sorting_decision(
             size_anomaly=size_anomaly,
         )
 
-    if ripeness_pct > recipe.max_ripeness_pct:
+    if (
+        ripeness_pct is not None
+        and recipe.max_ripeness_pct is not None
+        and ripeness_pct > recipe.max_ripeness_pct
+    ):
         return SortingDecision(
             action=DecisionAction.EJECT,
             reason=RejectionReason.ABOVE_MAX_RIPENESS,
@@ -380,41 +464,38 @@ BUYER_PRESETS: dict[str, SortingRecipe] = {
         max_ripeness_pct=85.0,
         allowed_grades_mask=grades_to_bitmask([2, 3]),
     ),
-    "cherry_red_only": SortingRecipe(
+    "cherry_red_only": SortingRecipe.for_cherry_colors(
+        [6],
         recipe_id="cherry_red_only",
-        name="Cherry — Ripe Red Only (>= 70%)",
+        name="Cherry — Red Cultivar Only",
         description=(
-            "Packinghouse cherry line keeping only Ripe Red Cherry, "
-            "ejecting Yellow and Dark Green."
+            "Packinghouse cherry line keeping only Red Cherry, "
+            "ejecting Yellow & Dark Green."
         ),
-        batch_mode=BatchMode.CHERRY,
-        min_ripeness_pct=70.0,
-        max_ripeness_pct=100.0,
-        allowed_grades_mask=grades_to_bitmask([6]),
     ),
-    "cherry_yellow_only": SortingRecipe(
+    "cherry_yellow_only": SortingRecipe.for_cherry_colors(
+        [5],
         recipe_id="cherry_yellow_only",
-        name="Cherry — Ripe Yellow Only (>= 70%)",
-        description=(
-            "Specialty cherry punnet line keeping only Ripe Yellow Cherry, "
-            "ejecting Red and Dark Green."
-        ),
-        batch_mode=BatchMode.CHERRY,
-        min_ripeness_pct=70.0,
-        max_ripeness_pct=100.0,
-        allowed_grades_mask=grades_to_bitmask([5]),
+        name="Cherry — Yellow Cultivar Only",
+        description="Specialty cherry line keeping only Yellow Cherry, ejecting Red & Dark Green.",
     ),
-    "cherry_ripe_mix": SortingRecipe(
-        recipe_id="cherry_ripe_mix",
-        name="Cherry — Ripe Red + Yellow Mix (>= 70%)",
-        description=(
-            "Gourmet cherry tray keeping Ripe Red and Ripe Yellow Cherry, "
-            "ejecting Dark Green."
-        ),
-        batch_mode=BatchMode.CHERRY,
-        min_ripeness_pct=70.0,
-        max_ripeness_pct=100.0,
-        allowed_grades_mask=grades_to_bitmask([5, 6]),
+    "cherry_dark_green_specialty": SortingRecipe.for_cherry_colors(
+        [7],
+        recipe_id="cherry_dark_green_specialty",
+        name="Cherry — Dark Green Specialty Only",
+        description="Gourmet cultivar line keeping Dark Green Mottled Cherry specialty fruit.",
+    ),
+    "cherry_red_yellow_mix": SortingRecipe.for_cherry_colors(
+        [5, 6],
+        recipe_id="cherry_red_yellow_mix",
+        name="Cherry — Red + Yellow Mix",
+        description="Mixed punnet line keeping Red and Yellow Cherry, ejecting Dark Green.",
+    ),
+    "cherry_gourmet_trio": SortingRecipe.for_cherry_colors(
+        [5, 6, 7],
+        recipe_id="cherry_gourmet_trio",
+        name="Cherry — Gourmet Trio (Red + Yellow + Dark Green)",
+        description="Assorted specialty punnet keeping all three cherry cultivar colors.",
     ),
 }
 

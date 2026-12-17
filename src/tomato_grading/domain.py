@@ -30,8 +30,8 @@ class GradeSpec:
     color_label: str
     batch_mode: BatchMode
     ordinal_stage: int | None
-    ripeness_anchor_pct: float
-    ripeness_band_pct: tuple[float, float]
+    ripeness_anchor_pct: float | None
+    ripeness_band_pct: tuple[float, float] | None
     description: str
 
 
@@ -101,36 +101,36 @@ GRADES: tuple[GradeSpec, ...] = (
         csv_prefix="13",
         code="CHR_YELLOW",
         name="Yellow Cherry",
-        color_label="Ripe Yellow",
+        color_label="Yellow",
         batch_mode=BatchMode.CHERRY,
         ordinal_stage=None,
-        ripeness_anchor_pct=100.0,
-        ripeness_band_pct=(70.0, 100.0),
-        description="Ripe yellow cherry cultivar.",
+        ripeness_anchor_pct=None,
+        ripeness_band_pct=None,
+        description="Yellow cherry cultivar.",
     ),
     GradeSpec(
         grade_id=6,
         csv_prefix="15",
         code="CHR_RED",
         name="Red Cherry",
-        color_label="Ripe Red",
+        color_label="Red",
         batch_mode=BatchMode.CHERRY,
         ordinal_stage=None,
-        ripeness_anchor_pct=100.0,
-        ripeness_band_pct=(70.0, 100.0),
-        description="Ripe red cherry cultivar.",
+        ripeness_anchor_pct=None,
+        ripeness_band_pct=None,
+        description="Red cherry cultivar.",
     ),
     GradeSpec(
         grade_id=7,
         csv_prefix="16",
         code="CHR_DARK_GREEN",
         name="Dark Green Mottled Cherry",
-        color_label="Dark Green",
+        color_label="Dark Green Specialty",
         batch_mode=BatchMode.CHERRY,
         ordinal_stage=None,
-        ripeness_anchor_pct=0.0,
-        ripeness_band_pct=(0.0, 40.0),
-        description="Unripe or dark-mottled cherry tomato (specialty / reject case).",
+        ripeness_anchor_pct=None,
+        ripeness_band_pct=None,
+        description="Dark-green mottled gourmet specialty cherry cultivar.",
     ),
 )
 
@@ -164,15 +164,14 @@ def all_grades_mask_for_batch(batch_mode: BatchMode) -> int:
 
 
 def describe_ripeness_color(
-    ripeness_pct: float,
+    ripeness_pct: float | None,
     batch_mode: BatchMode = BatchMode.STANDARD,
-) -> str:
-    """Map a continuous ripeness percentage (0..100) to an intuitive color stage label."""
+) -> str | None:
+    """Map a continuous ripeness percentage (0..100) to a Standard tomato color stage."""
+    if batch_mode is BatchMode.CHERRY or ripeness_pct is None:
+        return None
     if not (0.0 <= ripeness_pct <= 100.0):
         raise ValueError(f"ripeness_pct must be in [0, 100], got {ripeness_pct}")
-
-    if batch_mode is BatchMode.CHERRY:
-        return "Dark Green" if ripeness_pct < 50.0 else "Ripe Cherry"
 
     if ripeness_pct < 15.0:
         return "Green"
@@ -188,12 +187,12 @@ def describe_ripeness_color(
 def compute_ripeness_pct(
     class_probabilities: Mapping[int, float],
     batch_mode: BatchMode,
-) -> float:
+) -> float | None:
     """
-    Compute the expected continuous ripeness percentage in [0.0, 100.0].
+    Compute the expected continuous ripeness percentage in [0.0, 100.0] for Standard batches.
 
-    Defined as the probability-weighted average of canonical grade ripeness
-    anchors: sum_g P(g) * anchor_g, normalized by total probability mass.
+    Returns None for BatchMode.CHERRY because cherry grades represent distinct cultivar
+    colors (Yellow, Red, Dark Green Specialty) selected by color rather than ripeness %.
     """
     if not class_probabilities:
         raise ValueError("class_probabilities cannot be empty")
@@ -211,11 +210,15 @@ def compute_ripeness_pct(
         if prob < 0.0:
             raise ValueError(f"Probability for grade {grade_id} cannot be negative: {prob}")
         spec = GRADE_BY_ID[grade_id]
-        weighted_sum += prob * spec.ripeness_anchor_pct
+        if spec.ripeness_anchor_pct is not None:
+            weighted_sum += prob * spec.ripeness_anchor_pct
         total_prob += prob
 
     if total_prob <= 0.0:
         raise ValueError("Total probability mass must be strictly positive")
+
+    if batch_mode is BatchMode.CHERRY:
+        return None
 
     ripeness = weighted_sum / total_prob
     return max(0.0, min(100.0, ripeness))

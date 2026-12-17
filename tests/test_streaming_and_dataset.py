@@ -127,7 +127,9 @@ def test_dataset_summary_exact_counts_and_campaign_provenance() -> None:
         "campaign_2026_07_09_day1": 231,
         "campaign_2026_07_10_day2": 60,
     }
-    assert df.isna().sum().sum() == 0
+    assert df[list(ALL_FEATURE_COLUMNS)].isna().sum().sum() == 0
+    assert df[df["batch_mode"] == "standard"]["ripeness_target_pct"].isna().sum() == 0
+    assert df[df["batch_mode"] == "cherry"]["ripeness_target_pct"].isna().all()
     assert df["sample_id"].is_unique
 
     # Verify Grade 0 and Grade 4 both preserve distinct Day 1 vs Day 2 provenance
