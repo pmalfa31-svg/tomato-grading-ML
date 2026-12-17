@@ -1,5 +1,12 @@
 """Industrial multi-spectral optical tomato grading and PLC recipe platform."""
 
+from tomato_grading.codegen import (
+    FlattenedForest,
+    FlatTreeNode,
+    PlcExportSummary,
+    export_plc_models,
+    flatten_estimator_preorder,
+)
 from tomato_grading.dataset import (
     DatasetBuildSummary,
     build_feature_dataset,
@@ -51,6 +58,14 @@ from tomato_grading.modeling import (
     load_trained_model,
     save_model_bundle,
     train_batch_model,
+)
+from tomato_grading.plc_bridge import (
+    NativeEjectCommand,
+    NativePlcEngineSession,
+    NativePlcRuntime,
+    compile_and_run_cpp17_wrapper_smoke_test,
+    compile_plc_shared_library,
+    find_native_compiler,
 )
 from tomato_grading.recipes import (
     BUYER_PRESETS,
@@ -114,10 +129,16 @@ __all__ = [
     "CrossCampaignShiftResult",
     "DatasetBuildSummary",
     "DecisionAction",
+    "FlatTreeNode",
+    "FlattenedForest",
     "GradeSpec",
     "LaneAccumulator",
     "ModelSpec",
     "MultiLaneStreamProcessor",
+    "NativeEjectCommand",
+    "NativePlcEngineSession",
+    "NativePlcRuntime",
+    "PlcExportSummary",
     "RawSensorSlice",
     "RejectionReason",
     "SchemaValidationReport",
@@ -131,6 +152,8 @@ __all__ = [
     "build_estimator",
     "build_feature_dataset",
     "check_batch_size_consistency",
+    "compile_and_run_cpp17_wrapper_smoke_test",
+    "compile_plc_shared_library",
     "compute_ripeness_pct",
     "count_estimator_nodes",
     "describe_ripeness_color",
@@ -138,7 +161,10 @@ __all__ = [
     "evaluate_batch_cv",
     "evaluate_cross_campaign_domain_shift",
     "evaluate_sorting_decision",
+    "export_plc_models",
     "export_processed_dataset",
+    "find_native_compiler",
+    "flatten_estimator_preorder",
     "get_buyer_preset",
     "get_feature_columns",
     "get_model_spec",

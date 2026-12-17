@@ -7,6 +7,7 @@ from pathlib import Path
 
 import click
 
+from tomato_grading.codegen import export_plc_models
 from tomato_grading.dataset import build_feature_dataset, export_processed_dataset
 from tomato_grading.domain import GRADE_BY_ID, GRADES, BatchMode, grades_for_batch
 from tomato_grading.evaluation import (
@@ -19,8 +20,14 @@ from tomato_grading.modeling import (
     CANDIDATE_MODELS,
     DEFAULT_FEATURE_SET,
     DEFAULT_MODEL_KEY,
+    load_trained_model,
     save_model_bundle,
     train_batch_model,
+)
+from tomato_grading.plc_bridge import (
+    NativePlcRuntime,
+    compile_and_run_cpp17_wrapper_smoke_test,
+    compile_plc_shared_library,
 )
 from tomato_grading.recipes import BUYER_PRESETS, evaluate_sorting_decision, get_buyer_preset
 from tomato_grading.schema import resolve_repo_root, validate_raw_data_against_schema
@@ -356,3 +363,89 @@ def benchmark_cmd(output: Path | None, repo_root: Path | None) -> None:
             f"{x.day1_to_day2_accuracy_pct:5.1f}% | {x.day2_to_day1_accuracy_pct:5.1f}% | "
             f"{c.accuracy_pct:5.1f}% | {entry.combined_flash_kb:6.1f}"
         )
+
+
+@main.command("export-plc")
+@click.option(
+    "--model-dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=None,
+    help="Directory containing model_standard.joblib & model_cherry.joblib (defaults to models/).",
+)
+@click.option(
+    "--plc-dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=None,
+    help="Target PLC C/C++ SDK directory (defaults to plc/).",
+)
+@click.option(
+    "--verify-compile",
+    is_flag=True,
+    default=False,
+    help="Compile generated PLC SDK in strict C & C++17 modes and measure native latency.",
+)
+@click.option(
+    "--repo-root",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+    help="Repository root directory (auto-detected if omitted).",
+)
+def export_plc_cmd(
+    model_dir: Path | None,
+    plc_dir: Path | None,
+    verify_compile: bool,
+    repo_root: Path | None,
+) -> None:
+    """Transpile trained STANDARD & CHERRY models into deterministic C99/C++17 weight tables."""
+    root = resolve_repo_root(repo_root)
+    src_models = model_dir if model_dir is not None else (root / "models")
+    target_plc = plc_dir if plc_dir is not None else (root / "plc")
+
+    if (
+        (src_models / "model_standard.joblib").exists()
+        and (src_models / "model_cherry.joblib").exists()
+    ):
+        std_model = load_trained_model(BatchMode.STANDARD, src_models)
+        chr_model = load_trained_model(BatchMode.CHERRY, src_models)
+    else:
+        df, _ = build_feature_dataset(root)
+        std_model = train_batch_model(df, BatchMode.STANDARD)
+        chr_model = train_batch_model(df, BatchMode.CHERRY)
+
+    summary = export_plc_models(std_model, chr_model, target_plc)
+    click.echo(
+        f"PLC weight tables exported:\n"
+        f"  Header: {summary.header_path}\n"
+        f"  Source: {summary.source_path}\n"
+        f"  STANDARD: {summary.standard_nodes} nodes, {summary.standard_leaves} leaves "
+        f"({summary.standard_rom_bytes / 1024.0:.2f} KB ROM)\n"
+        f"  CHERRY:   {summary.cherry_nodes} nodes, {summary.cherry_leaves} leaves "
+        f"({summary.cherry_rom_bytes / 1024.0:.2f} KB ROM)\n"
+        f"  TOTAL ROM WEIGHTS: {summary.total_rom_bytes / 1024.0:.2f} KB"
+    )
+
+    if verify_compile:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            build_dir = Path(tmp)
+            c_lib = compile_plc_shared_library(target_plc, build_dir / "c", language="c")
+            cpp_lib = compile_plc_shared_library(target_plc, build_dir / "cpp", language="cpp17")
+            compile_and_run_cpp17_wrapper_smoke_test(target_plc, build_dir / "smoke")
+
+            with (
+                NativePlcRuntime(c_lib) as rt_c,
+                NativePlcRuntime(cpp_lib) as rt_cpp,
+            ):
+                mem = rt_c.memory_profile()
+                dummy_vec = [0.5] * 18
+                lat_std = rt_c.benchmark_inference_us(BatchMode.STANDARD, dummy_vec)
+                lat_chr = rt_c.benchmark_inference_us(BatchMode.CHERRY, dummy_vec)
+                lat_cpp = rt_cpp.benchmark_inference_us(BatchMode.STANDARD, dummy_vec)
+                click.echo(
+                    f"Strict C & C++17 compile PASS | "
+                    f"node={mem['tree_node_bytes']}B, lane={mem['lane_state_bytes']}B, "
+                    f"engine={mem['engine_bytes']}B\n"
+                    f"Native inference latency: STANDARD(C)={lat_std:.2f} us | "
+                    f"STANDARD(C++17)={lat_cpp:.2f} us | CHERRY(C)={lat_chr:.2f} us"
+                )

@@ -82,3 +82,13 @@ def test_cli_train_and_benchmark_in_tmp_path(tmp_path: Path) -> None:
     assert bench_path.exists()
     payload = json.loads(bench_path.read_text(encoding="utf-8"))
     assert len(payload["entries"]) == 15
+
+
+def test_cli_export_plc_in_tmp_path(tmp_path: Path) -> None:
+    runner = CliRunner()
+    plc_out = tmp_path / "plc"
+    res = runner.invoke(main, ["export-plc", "--plc-dir", str(plc_out)])
+    assert res.exit_code == 0
+    assert (plc_out / "include" / "tomato_model_weights.h").exists()
+    assert (plc_out / "src" / "tomato_model_weights.c").exists()
+    assert "TOTAL ROM WEIGHTS" in res.output
