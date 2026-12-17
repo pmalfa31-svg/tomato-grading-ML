@@ -45,6 +45,7 @@ from tomato_grading.features import (
     V2_INVARIANT_SPECTRAL_FEATURES,
     get_feature_columns,
 )
+from tomato_grading.hmi import GRADE_SWATCH_HEX, HmiPlcController, create_hmi_app
 from tomato_grading.modeling import (
     BYTES_PER_PLC_TREE_NODE,
     CANDIDATE_MODELS,
@@ -113,6 +114,7 @@ __all__ = [
     "GRADES",
     "GRADE_BY_ID",
     "GRADE_BY_PREFIX",
+    "GRADE_SWATCH_HEX",
     "METADATA_COLUMNS",
     "V1_LEGACY_18_FEATURES",
     "V2_FULL_HYBRID_FEATURES",
@@ -132,6 +134,7 @@ __all__ = [
     "FlatTreeNode",
     "FlattenedForest",
     "GradeSpec",
+    "HmiPlcController",
     "LaneAccumulator",
     "ModelSpec",
     "MultiLaneStreamProcessor",
@@ -156,6 +159,7 @@ __all__ = [
     "compile_plc_shared_library",
     "compute_ripeness_pct",
     "count_estimator_nodes",
+    "create_hmi_app",
     "describe_ripeness_color",
     "encoder_delta_u16",
     "evaluate_batch_cv",

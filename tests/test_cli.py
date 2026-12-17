@@ -92,3 +92,11 @@ def test_cli_export_plc_in_tmp_path(tmp_path: Path) -> None:
     assert (plc_out / "include" / "tomato_model_weights.h").exists()
     assert (plc_out / "src" / "tomato_model_weights.c").exists()
     assert "TOTAL ROM WEIGHTS" in res.output
+
+
+def test_cli_hmi_help_exposes_host_and_port() -> None:
+    runner = CliRunner()
+    res = runner.invoke(main, ["hmi", "--help"])
+    assert res.exit_code == 0
+    assert "--host" in res.output
+    assert "--port" in res.output
