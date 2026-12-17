@@ -11,6 +11,7 @@ from tomato_grading.domain import (
     BatchMode,
     all_grades_mask_for_batch,
     compute_ripeness_pct,
+    describe_ripeness_color,
     grade_ids_for_batch,
     grades_to_bitmask,
 )
@@ -173,7 +174,9 @@ class SortingDecision:
     reason: RejectionReason
     predicted_grade_id: int
     predicted_grade_code: str
+    predicted_color_label: str
     ripeness_pct: float
+    ripeness_color_stage: str
     confidence: float
     size_anomaly: bool
 
@@ -225,7 +228,10 @@ def evaluate_sorting_decision(
     )
     confidence = normalized_probs[best_grade_id]
     ripeness_pct = compute_ripeness_pct(normalized_probs, batch_mode)
-    grade_code = GRADE_BY_ID[best_grade_id].code
+    grade_spec = GRADE_BY_ID[best_grade_id]
+    grade_code = grade_spec.code
+    color_label = grade_spec.color_label
+    ripeness_color_stage = describe_ripeness_color(ripeness_pct, batch_mode)
 
     size_anomaly = not check_batch_size_consistency(
         batch_mode=batch_mode,
@@ -240,7 +246,9 @@ def evaluate_sorting_decision(
             reason=RejectionReason.INVALID_SCAN,
             predicted_grade_id=best_grade_id,
             predicted_grade_code=grade_code,
+            predicted_color_label=color_label,
             ripeness_pct=ripeness_pct,
+            ripeness_color_stage=ripeness_color_stage,
             confidence=confidence,
             size_anomaly=size_anomaly,
         )
@@ -251,7 +259,9 @@ def evaluate_sorting_decision(
             reason=RejectionReason.BATCH_SIZE_ANOMALY,
             predicted_grade_id=best_grade_id,
             predicted_grade_code=grade_code,
+            predicted_color_label=color_label,
             ripeness_pct=ripeness_pct,
+            ripeness_color_stage=ripeness_color_stage,
             confidence=confidence,
             size_anomaly=True,
         )
@@ -262,7 +272,9 @@ def evaluate_sorting_decision(
             reason=RejectionReason.LOW_CONFIDENCE,
             predicted_grade_id=best_grade_id,
             predicted_grade_code=grade_code,
+            predicted_color_label=color_label,
             ripeness_pct=ripeness_pct,
+            ripeness_color_stage=ripeness_color_stage,
             confidence=confidence,
             size_anomaly=size_anomaly,
         )
@@ -273,7 +285,9 @@ def evaluate_sorting_decision(
             reason=RejectionReason.GRADE_EXCLUDED,
             predicted_grade_id=best_grade_id,
             predicted_grade_code=grade_code,
+            predicted_color_label=color_label,
             ripeness_pct=ripeness_pct,
+            ripeness_color_stage=ripeness_color_stage,
             confidence=confidence,
             size_anomaly=size_anomaly,
         )
@@ -284,7 +298,9 @@ def evaluate_sorting_decision(
             reason=RejectionReason.BELOW_MIN_RIPENESS,
             predicted_grade_id=best_grade_id,
             predicted_grade_code=grade_code,
+            predicted_color_label=color_label,
             ripeness_pct=ripeness_pct,
+            ripeness_color_stage=ripeness_color_stage,
             confidence=confidence,
             size_anomaly=size_anomaly,
         )
@@ -295,7 +311,9 @@ def evaluate_sorting_decision(
             reason=RejectionReason.ABOVE_MAX_RIPENESS,
             predicted_grade_id=best_grade_id,
             predicted_grade_code=grade_code,
+            predicted_color_label=color_label,
             ripeness_pct=ripeness_pct,
+            ripeness_color_stage=ripeness_color_stage,
             confidence=confidence,
             size_anomaly=size_anomaly,
         )
@@ -305,7 +323,9 @@ def evaluate_sorting_decision(
         reason=RejectionReason.NONE,
         predicted_grade_id=best_grade_id,
         predicted_grade_code=grade_code,
+        predicted_color_label=color_label,
         ripeness_pct=ripeness_pct,
+        ripeness_color_stage=ripeness_color_stage,
         confidence=confidence,
         size_anomaly=size_anomaly,
     )
@@ -314,22 +334,22 @@ def evaluate_sorting_decision(
 BUYER_PRESETS: dict[str, SortingRecipe] = {
     "canning_sauce_red": SortingRecipe(
         recipe_id="canning_sauce_red",
-        name="Canning / Sauce (Pure Mature Red)",
+        name="Canning / Sauce — Full Red Only (>= 90%)",
         description=(
-            "Strict industrial processing spec: keep only fully mature red "
-            "tomatoes (>= 86% ripeness)."
+            "Strict processing spec: keep Full Red tomatoes (>= 90% ripeness), "
+            "ejecting Red-Orange, Orange-Yellow, and Green."
         ),
         batch_mode=BatchMode.STANDARD,
-        min_ripeness_pct=86.0,
+        min_ripeness_pct=90.0,
         max_ripeness_pct=100.0,
         allowed_grades_mask=grades_to_bitmask([3, 4]),
     ),
     "retail_ready_red_orange": SortingRecipe(
         recipe_id="retail_ready_red_orange",
-        name="Retail Ready (Red & Red-Orange)",
+        name="Retail Ready — Red-Orange & Full Red (>= 70%)",
         description=(
-            "Supermarket direct delivery: keep fruit with >= 70% ripeness "
-            "(Red-Orange and Mature Red)."
+            "Supermarket spec: keep Red-Orange and Full Red tomatoes (>= 70% ripeness), "
+            "ejecting Orange-Yellow, Yellow-Green, and Green."
         ),
         batch_mode=BatchMode.STANDARD,
         min_ripeness_pct=70.0,
@@ -338,55 +358,58 @@ BUYER_PRESETS: dict[str, SortingRecipe] = {
     ),
     "standard_commercial": SortingRecipe(
         recipe_id="standard_commercial",
-        name="Standard Commercial (Turning to Red)",
+        name="Standard Commercial — Orange-Yellow to Full Red (>= 40%)",
         description=(
-            "Default fresh-market baseline keeping Turning, Red-Orange, "
-            "and Mature Red (>= 45% ripeness)."
+            "Fresh-market baseline: keep Orange-Yellow, Red-Orange, and Full Red "
+            "(>= 40% ripeness), ejecting Yellow-Green and Green."
         ),
         batch_mode=BatchMode.STANDARD,
-        min_ripeness_pct=45.0,
+        min_ripeness_pct=40.0,
         max_ripeness_pct=100.0,
         allowed_grades_mask=grades_to_bitmask([2, 3, 4]),
     ),
     "export_long_shelf_life": SortingRecipe(
         recipe_id="export_long_shelf_life",
-        name="Export Long-Transit (Turning / Pink Band)",
+        name="Export Shelf-Life — Orange-Yellow & Red-Orange (40%–85%)",
         description=(
-            "Cold-chain export band (45%-84% ripeness) avoiding unripe green "
-            "and over-ripe soft red."
+            "Cold-chain export band (40%–85%): keep Orange-Yellow and Red-Orange, "
+            "ejecting unripe Green and soft Full Red."
         ),
         batch_mode=BatchMode.STANDARD,
-        min_ripeness_pct=45.0,
-        max_ripeness_pct=84.0,
+        min_ripeness_pct=40.0,
+        max_ripeness_pct=85.0,
         allowed_grades_mask=grades_to_bitmask([2, 3]),
     ),
     "cherry_red_only": SortingRecipe(
         recipe_id="cherry_red_only",
-        name="Cherry — Red Cultivar Only",
-        description="Packinghouse cherry line selecting exclusively ripe Red Cherry (grade 6).",
+        name="Cherry — Ripe Red Only (>= 70%)",
+        description=(
+            "Packinghouse cherry line keeping only Ripe Red Cherry, "
+            "ejecting Yellow and Dark Green."
+        ),
         batch_mode=BatchMode.CHERRY,
-        min_ripeness_pct=75.0,
+        min_ripeness_pct=70.0,
         max_ripeness_pct=100.0,
         allowed_grades_mask=grades_to_bitmask([6]),
     ),
     "cherry_yellow_only": SortingRecipe(
         recipe_id="cherry_yellow_only",
-        name="Cherry — Yellow Cultivar Only",
+        name="Cherry — Ripe Yellow Only (>= 70%)",
         description=(
-            "Specialty yellow cherry punnet line selecting exclusively "
-            "Yellow Cherry (grade 5)."
+            "Specialty cherry punnet line keeping only Ripe Yellow Cherry, "
+            "ejecting Red and Dark Green."
         ),
         batch_mode=BatchMode.CHERRY,
-        min_ripeness_pct=75.0,
+        min_ripeness_pct=70.0,
         max_ripeness_pct=100.0,
         allowed_grades_mask=grades_to_bitmask([5]),
     ),
     "cherry_ripe_mix": SortingRecipe(
         recipe_id="cherry_ripe_mix",
-        name="Cherry — Ripe Mix (Red + Yellow)",
+        name="Cherry — Ripe Red + Yellow Mix (>= 70%)",
         description=(
-            "Mixed gourmet cherry tray keeping ripe Yellow and Red cherry "
-            "while ejecting Dark Green."
+            "Gourmet cherry tray keeping Ripe Red and Ripe Yellow Cherry, "
+            "ejecting Dark Green."
         ),
         batch_mode=BatchMode.CHERRY,
         min_ripeness_pct=70.0,
