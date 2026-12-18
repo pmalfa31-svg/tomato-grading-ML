@@ -328,9 +328,11 @@ def compile_plc_shared_library(
         compiler = str(toolchain.executable_or_vcvars)
         if language == "cpp17":
             compiler = "g++" if toolchain.kind == "gcc" else "clang++"
-            lang_flags = ["-x", "c++", "-std=c++17", "-fno-exceptions", "-fno-rtti"]
+            lang_flags = ["-std=c++17", "-fno-exceptions", "-fno-rtti"]
+            src_args = ["-x", "c++", str(src_plc), str(src_weights), "-x", "none"]
         else:
             lang_flags = ["-std=c99"]
+            src_args = [str(src_plc), str(src_weights)]
         args = [
             compiler,
             *lang_flags,
@@ -343,8 +345,7 @@ def compile_plc_shared_library(
             "-DTG_BUILD_SHARED",
             "-I",
             str(inc_dir),
-            str(src_plc),
-            str(src_weights),
+            *src_args,
             "-o",
             str(lib_path),
             "-lm",
@@ -436,6 +437,8 @@ int main() {
                 "c++",
                 str(src_plc),
                 str(src_weights),
+                "-x",
+                "none",
                 "-o",
                 str(exe_path),
                 "-lm",

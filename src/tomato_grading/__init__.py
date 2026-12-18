@@ -100,7 +100,7 @@ from tomato_grading.streaming import (
     encoder_delta_u16,
 )
 
-__version__ = "2.0.0a1"
+__version__ = "2.0.0"
 
 __all__ = [
     "ALL_FEATURE_COLUMNS",
