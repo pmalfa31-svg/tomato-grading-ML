@@ -31,6 +31,7 @@ from tomato_grading.plc_bridge import (
     compile_plc_shared_library,
 )
 from tomato_grading.recipes import BUYER_PRESETS, evaluate_sorting_decision, get_buyer_preset
+from tomato_grading.reporting import generate_technical_reports
 from tomato_grading.schema import resolve_repo_root, validate_raw_data_against_schema
 
 
@@ -473,3 +474,32 @@ def hmi_cmd(host: str, port: int, repo_root: Path | None) -> None:
         uvicorn.run(app, host=host, port=port, log_level="info")
     finally:
         controller.close()
+
+
+@main.command("report")
+@click.option(
+    "--output-dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=None,
+    help=(
+        "Target directory for charts, Markdown reports, and HTML dossier "
+        "(defaults to docs/reports/)."
+    ),
+)
+@click.option(
+    "--repo-root",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+    help="Repository root directory (auto-detected if omitted).",
+)
+def report_cmd(output_dir: Path | None, repo_root: Path | None) -> None:
+    """Generate stakeholder Markdown reports, 6 PNG charts, and printable HTML dossier."""
+    artifacts = generate_technical_reports(repo_root=repo_root, output_dir=output_dir)
+    click.echo(f"Technical report bundle generated in: {artifacts.output_dir}")
+    click.echo(f"  Charts ({len(artifacts.chart_paths)}):")
+    for p in artifacts.chart_paths:
+        click.echo(f"    - {p.name}")
+    click.echo(f"  Markdown reports ({len(artifacts.markdown_paths)}):")
+    for p in artifacts.markdown_paths:
+        click.echo(f"    - {p.name}")
+    click.echo(f"  HTML dossier: {artifacts.html_bundle_path.name}")

@@ -100,3 +100,13 @@ def test_cli_hmi_help_exposes_host_and_port() -> None:
     assert res.exit_code == 0
     assert "--host" in res.output
     assert "--port" in res.output
+
+
+def test_cli_report_generates_bundle_in_tmp_path(tmp_path: Path) -> None:
+    runner = CliRunner()
+    out_dir = tmp_path / "reports"
+    res = runner.invoke(main, ["report", "--output-dir", str(out_dir)])
+    assert res.exit_code == 0
+    assert (out_dir / "technical_report_bundle.html").exists()
+    assert (out_dir / "01_executive_and_buyer_quality_report.md").exists()
+    assert (out_dir / "assets" / "01_domain_shift_invariance.png").exists()
