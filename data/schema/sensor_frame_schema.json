@@ -1,0 +1,196 @@
+{
+  "schema_version": "2.0.0",
+  "delimiter": ";",
+  "has_header": false,
+  "num_columns": 17,
+  "description": "Raw line-scan multi-spectral optical tomato sorter telemetry frame (17 semicolon-delimited integer fields per cross-sectional slice).",
+  "columns": [
+    {
+      "index": 0,
+      "name": "channel_id",
+      "c_type": "uint8_t",
+      "unit": "lane_index",
+      "role": "lane_routing",
+      "min_value": 0,
+      "max_value": 31,
+      "allowed_values": null,
+      "description": "Optical lane / channel identifier on the multi-lane sorting machine."
+    },
+    {
+      "index": 1,
+      "name": "frame_id",
+      "c_type": "uint16_t",
+      "unit": "slice_index",
+      "role": "sessionization",
+      "min_value": 1,
+      "max_value": 512,
+      "allowed_values": null,
+      "description": "Progressive slice counter for the current fruit transit (1..N). Rising edge frame_id == 1 starts a new fruit session."
+    },
+    {
+      "index": 2,
+      "name": "total_frames",
+      "c_type": "uint16_t",
+      "unit": "slice_count",
+      "role": "kinematics",
+      "min_value": 1,
+      "max_value": 512,
+      "allowed_values": null,
+      "description": "Total number of slices (N) acquired during the physical fruit transit across the optical line."
+    },
+    {
+      "index": 3,
+      "name": "enc_timestamp",
+      "c_type": "uint32_t",
+      "unit": "encoder_step",
+      "role": "encoder_sync",
+      "min_value": 0,
+      "max_value": 65535,
+      "allowed_values": null,
+      "description": "Belt quadrature encoder counter at slice capture (~3 steps per slice; 16-bit counter wraps around 65535)."
+    },
+    {
+      "index": 4,
+      "name": "transit_len",
+      "c_type": "uint16_t",
+      "unit": "encoder_step",
+      "role": "physical_feature",
+      "min_value": 1,
+      "max_value": 250,
+      "allowed_values": null,
+      "description": "Spatial fruit transit length along the belt axis in encoder steps (caliber estimator)."
+    },
+    {
+      "index": 5,
+      "name": "enc_eject_trigger",
+      "c_type": "uint32_t",
+      "unit": "encoder_step",
+      "role": "plc_actuation",
+      "min_value": 0,
+      "max_value": 65535,
+      "allowed_values": null,
+      "description": "Target belt encoder step scheduled for pneumatic ejection nozzle actuation."
+    },
+    {
+      "index": 6,
+      "name": "nozzle_id",
+      "c_type": "uint8_t",
+      "unit": "nozzle_index",
+      "role": "plc_actuation",
+      "min_value": 0,
+      "max_value": 15,
+      "allowed_values": null,
+      "description": "Physical compressed-air ejection nozzle index assigned to the optical lane."
+    },
+    {
+      "index": 7,
+      "name": "status_flag",
+      "c_type": "uint16_t",
+      "unit": "bitmask",
+      "role": "diagnostics",
+      "min_value": 0,
+      "max_value": 65535,
+      "allowed_values": null,
+      "description": "Base firmware status bitmask (observed values include 1, 8, 64, 512, 1024)."
+    },
+    {
+      "index": 8,
+      "name": "ir1",
+      "c_type": "uint16_t",
+      "unit": "adc_counts",
+      "role": "spectral_band",
+      "min_value": 0,
+      "max_value": 16383,
+      "allowed_values": null,
+      "description": "Near-Infrared Band 1 reflected intensity (internal tissue integrity, bruising, surface firmness)."
+    },
+    {
+      "index": 9,
+      "name": "ir2",
+      "c_type": "uint16_t",
+      "unit": "adc_counts",
+      "role": "spectral_band",
+      "min_value": 0,
+      "max_value": 16383,
+      "allowed_values": null,
+      "description": "Near-Infrared Band 2 reference reflected intensity (normalization baseline for IR spectral ratios)."
+    },
+    {
+      "index": 10,
+      "name": "green",
+      "c_type": "uint16_t",
+      "unit": "adc_counts",
+      "role": "spectral_band",
+      "min_value": 0,
+      "max_value": 16383,
+      "allowed_values": null,
+      "description": "Visible Green reflectance (chlorophyll absorption / unripe tissue indicator)."
+    },
+    {
+      "index": 11,
+      "name": "red",
+      "c_type": "uint16_t",
+      "unit": "adc_counts",
+      "role": "spectral_band",
+      "min_value": 0,
+      "max_value": 16383,
+      "allowed_values": null,
+      "description": "Visible Red reflectance (lycopene synthesis / ripeness indicator)."
+    },
+    {
+      "index": 12,
+      "name": "blue",
+      "c_type": "uint16_t",
+      "unit": "adc_counts",
+      "role": "spectral_band",
+      "min_value": 0,
+      "max_value": 16383,
+      "allowed_values": null,
+      "description": "Visible Blue reflectance (illumination compensation and surface dirt/blemish detection)."
+    },
+    {
+      "index": 13,
+      "name": "ir3",
+      "c_type": "uint16_t",
+      "unit": "adc_counts",
+      "role": "spectral_band",
+      "min_value": 0,
+      "max_value": 16383,
+      "allowed_values": null,
+      "description": "Near-Infrared Band 3 reflected intensity (healthy pulp vs vegetal foreign matter)."
+    },
+    {
+      "index": 14,
+      "name": "sat",
+      "c_type": "uint16_t",
+      "unit": "scaled_0_16383",
+      "role": "color_space",
+      "min_value": 0,
+      "max_value": 16383,
+      "allowed_values": null,
+      "description": "Fixed-point HSI chromatic saturation computed by sensor DSP (Day 2 gain reaches ~11,500 within 14-bit register bounds)."
+    },
+    {
+      "index": 15,
+      "name": "hue",
+      "c_type": "uint16_t",
+      "unit": "decidegrees_0_3600",
+      "role": "color_space",
+      "min_value": 0,
+      "max_value": 3600,
+      "allowed_values": null,
+      "description": "HSI chromatic hue angle in tenths of a degree (0-3600)."
+    },
+    {
+      "index": 16,
+      "name": "validity_flag",
+      "c_type": "uint8_t",
+      "unit": "enum_code",
+      "role": "hardware_gatekeeper",
+      "min_value": 0,
+      "max_value": 4,
+      "allowed_values": [0, 4],
+      "description": "Hardware optical beam gatekeeper: 0 = valid fruit peel reading, 4 = edge / conveyor belt background (discard)."
+    }
+  ]
+}

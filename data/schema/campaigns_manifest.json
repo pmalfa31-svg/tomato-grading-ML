@@ -1,0 +1,82 @@
+{
+  "manifest_version": "2.0.0",
+  "description": "Registry of field acquisition campaigns with explicit campaign identifiers for domain-shift auditing.",
+  "campaigns": [
+    {
+      "campaign_id": "campaign_2026_07_09_day1",
+      "acquisition_date": "2026-07-09",
+      "directory": "data/raw/2026-07-09_campaign_day1",
+      "notes": "Day 1 campaign covering all 5 standard ripeness grades (01-05). Higher raw ADC reflectance (~2x) and longer transit lengths than Day 2; includes validity_flag=4 belt/edge frames.",
+      "files": [
+        {
+          "relative_path": "data/raw/2026-07-09_campaign_day1/01_pomodoro_verde.csv",
+          "csv_prefix": "01",
+          "grade_id": 0,
+          "batch_mode": "standard"
+        },
+        {
+          "relative_path": "data/raw/2026-07-09_campaign_day1/02_pomodoro_giallo_verde.csv",
+          "csv_prefix": "02",
+          "grade_id": 1,
+          "batch_mode": "standard"
+        },
+        {
+          "relative_path": "data/raw/2026-07-09_campaign_day1/03_pomodoro_arancio_giallo.csv",
+          "csv_prefix": "03",
+          "grade_id": 2,
+          "batch_mode": "standard"
+        },
+        {
+          "relative_path": "data/raw/2026-07-09_campaign_day1/04_pomodoro_rosso_arancio.csv",
+          "csv_prefix": "04",
+          "grade_id": 3,
+          "batch_mode": "standard"
+        },
+        {
+          "relative_path": "data/raw/2026-07-09_campaign_day1/05_pomodoro_rosso.csv",
+          "csv_prefix": "05",
+          "grade_id": 4,
+          "batch_mode": "standard"
+        }
+      ]
+    },
+    {
+      "campaign_id": "campaign_2026_07_10_day2",
+      "acquisition_date": "2026-07-10",
+      "directory": "data/raw/2026-07-10_campaign_day2",
+      "notes": "Day 2 campaign covering standard endpoints (01, 05) plus all 3 cherry cultivar classes (13, 15, 16). Exhibits lower raw ADC illumination gain, shorter standard transit lengths, and SAT values above 10,000.",
+      "files": [
+        {
+          "relative_path": "data/raw/2026-07-10_campaign_day2/01_pomodoro_verde.csv",
+          "csv_prefix": "01",
+          "grade_id": 0,
+          "batch_mode": "standard"
+        },
+        {
+          "relative_path": "data/raw/2026-07-10_campaign_day2/05_pomodoro_rosso.csv",
+          "csv_prefix": "05",
+          "grade_id": 4,
+          "batch_mode": "standard"
+        },
+        {
+          "relative_path": "data/raw/2026-07-10_campaign_day2/13_pomodorino_giallo.csv",
+          "csv_prefix": "13",
+          "grade_id": 5,
+          "batch_mode": "cherry"
+        },
+        {
+          "relative_path": "data/raw/2026-07-10_campaign_day2/15_pomodorino_rosso.csv",
+          "csv_prefix": "15",
+          "grade_id": 6,
+          "batch_mode": "cherry"
+        },
+        {
+          "relative_path": "data/raw/2026-07-10_campaign_day2/16_pomodorino_verde_scuro_sfumato.csv",
+          "csv_prefix": "16",
+          "grade_id": 7,
+          "batch_mode": "cherry"
+        }
+      ]
+    }
+  ]
+}

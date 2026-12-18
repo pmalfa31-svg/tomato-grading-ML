@@ -1,28 +1,61 @@
-name: Tests
+name: Industrial CI & PLC SDK Verification
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      - "v2/**"
   pull_request:
-    branches: [ main ]
+    branches:
+      - main
+      - "v2/**"
 
 jobs:
-  test:
+  quality-plc-and-tests:
+    name: Python ${{ matrix.python-version }} | Lint, Mypy, PLC C99/C++17 & Pytest
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
 
-      - name: Install dependencies
+      - name: Install package and dev/CI dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -e ".[dev]"
 
-      - name: Run test suite
-        run: python -m pytest tests/ -v
+      - name: Verify C99 and C++17 toolchain availability
+        run: |
+          gcc --version
+          g++ --version
+
+      - name: Lint source and test suite (ruff)
+        run: ruff check src tests
+
+      - name: Static type check (mypy --strict)
+        run: mypy src
+
+      - name: Validate raw optical campaign telemetry schemas
+        run: tomato-grading validate-schema
+
+      - name: Train FP32 models and verify strict C99 & C++17 PLC SDK compilation
+        run: |
+          tomato-grading train
+          tomato-grading export-plc --verify-compile
+
+      - name: Execute full automated test suite
+        run: pytest -v
+
+      - name: Verify stakeholder technical report and HTML bundle generation
+        if: matrix.python-version == '3.12'
+        run: tomato-grading report --output-dir /tmp/tomato_reports

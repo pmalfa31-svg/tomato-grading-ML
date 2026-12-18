@@ -1,351 +1,228 @@
-# Real-Time Optical Sorting ML Pipeline
-**Automated Tomato Grading & Classification System for High-Speed Conveyor Lines**
+# Tomato Grading ML v2.0 — Industrial Optical Sorting & PLC SDK
 
-![Tests](https://github.com/pmalfa31-svg/Tomato-Grading-ML/actions/workflows/tests.yml/badge.svg)
+[![Industrial CI & PLC SDK Verification](https://github.com/pmalfa31-svg/Tomato-Grading-ML/actions/workflows/tests.yml/badge.svg)](https://github.com/pmalfa31-svg/Tomato-Grading-ML/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
+[![PLC Runtime C99 / C++17](https://img.shields.io/badge/PLC%20Runtime-ISO%20C99%20%2F%20C%2B%2B17-00599C.svg)](plc/include/tomato_plc.hpp)
+[![Zero Heap Allocation](https://img.shields.io/badge/Heap%20Allocation-0%20Bytes-16A34A.svg)](plc/include/tomato_plc.h)
 
----
-
-## Executive Summary
-
-This repository implements a data engineering, Machine Learning training, and firmware export pipeline for an industrial multi-spectral optical sorting system (Line-Scan RGB/NIR/HSI).
-
-The software processes in real time the spectral profiles of fruit (standard and cherry tomatoes) as they transit at high frequency on conveyor belts, classifying ripeness stage and product size in order to send a pneumatic ejection command.
-
-The system is designed around a real operational constraint of the line: **every processed batch is homogeneous** — either all standard tomatoes, or all cherry tomatoes — and the batch type is **known in advance**, set by the operator or by the upstream system before a single fruit passes under the sensor. This constraint drives the entire architecture: two dedicated classification models, selected via an explicit configuration parameter, with a physical consistency check to guard against setup errors.
+Industrial multi-spectral optical tomato sorting platform combining an **illumination-invariant Python ML pipeline**, a **zero-heap reentrant C99 / C++17 PLC runtime (`plc/`)**, a **rugged offline touchscreen SCADA/HMI** for field operators (`tomato-grading hmi`), **stakeholder technical dossiers** (`tomato-grading report`), and a **reproducible ESP32 / Wokwi hardware demo** (`firmware/esp32_plc_demo/`).
 
 ---
 
-## System Architecture & Workflow
+## 1. Real-World Field Operational Model
 
-```text
-[ Line-Scan Optical Sensor ]
-             |
-             v
-  (Raw CSV / Encoder Steps)
-             |
-             v
-[ 1. Data Processing & O(1) Streaming Math ] ──> src/data_loader.py
-             |
-             v
-   (Structured Feature Table, incl. is_cherry per lotto)
-             |
-             v
-[ 2. Training PER LOTTO (batch_type esplicito)  ] ──> src/train_model.py
-             |             |
-             v             v
-   (Modello STANDARD)  (Modello CHERRY)
-       5 classi            3 classi
-             |             |
-             v             v
-[ 3. Embedded C++ Firmware Translation (2 modelli in 1 header) ] ──> src/export_embedded.py
-             |
-             v
-[ include/tomato_classifier.h ]
-   - enum TomatoBatchMode { BATCH_STANDARD, BATCH_CHERRY }
-   - tomato_check_batch_anomaly(mode, transit_len)
-   - predict_tomato_class(mode, input)  ──> Execution on STM32 / PLC / ESP32
+Agricultural sorting lines handle two fundamentally different harvest product lines with distinct buyer specifications:
+
+### Standard Tomatoes (`BatchMode.STANDARD`, Grades `0–4`) — Continuous Ripeness Window
+Field operators select buyer quality cutoffs on an intuitive **0%–100% color-anchored Ripeness Scale** (`E[ripeness] = sum_g P(g) * anchor_g`):
+
+| Grade ID | Code | Color Label | Ripeness Anchor | Commercial Harvest Role |
+| :---: | :--- | :--- | :---: | :--- |
+| `0` | `STD_GREEN` | **Green** | `0%` | Unripe reject / green specialty |
+| `1` | `STD_YELLOW_GREEN` | **Yellow-Green** | `25%` | Early breaker / retail reject |
+| `2` | `STD_ORANGE_YELLOW` | **Orange-Yellow** | `50%` | Turning / long-transit export |
+| `3` | `STD_LIGHT_RED` | **Red-Orange** | `75%` | Retail ready / shelf-ripening |
+| `4` | `STD_MATURE_RED` | **Full Red** | `100%` | Mature red / canning & retail |
+
+- **Retail Ready Cutoff (`>= 70%`)**: Keeps **Red-Orange (`75%`) & Full Red (`100%`)**, ejects unripe or turning fruit.
+- **Canning / Pure Red (`>= 90%`)**: Keeps only mature **Full Red (`100%`)** lots.
+- **Long-Shelf-Life Export (`40%–85%` window)**: Keeps **Orange-Yellow (`50%`) to Red-Orange (`75%`)** and rejects over-ripe tomatoes likely to spoil in transit.
+
+### Cherry Tomatoes (`BatchMode.CHERRY`, Grades `5–7`) — Cultivar Color Selection
+Cherry batches **never use ripeness percentages** (`ripeness_pct = None`): *Dark Green Mottled Cherry* is a prized gourmet specialty cultivar rather than an unripe `0%` tomato. Operators toggle exact combinations of cultivars via bitmask:
+
+| Grade ID | Code | Cultivar Color | Selection Mode |
+| :---: | :--- | :--- | :---: |
+| `5` | `CHR_YELLOW` | **Yellow Cherry** | Bitmask `1 << 5` |
+| `6` | `CHR_RED` | **Red Cherry** | Bitmask `1 << 6` |
+| `7` | `CHR_DARK_GREEN` | **Dark Green Specialty** | Bitmask `1 << 7` |
+
+---
+
+## 2. System Architecture
+
+```mermaid
+flowchart LR
+    Sensor["17-Col Optical Line-Scan Bar<br/>(6 VIS/NIR + HSI + 16-bit Encoder)"] --> Stream["O(1) Multi-Lane Welford Aggregator<br/>(368 B/lane | Belt Filter | Peak IR2)"]
+    Stream --> Features["18 Zero-ADC Spectral Features (FP32)<br/>(Chromaticity | RG/NIR NDVI | Peak Sig)"]
+    Features --> Forest["8-Byte Preorder ExtraTrees Forest<br/>(35 Trees | Depth <= 7 | 63.70 KB ROM)"]
+    Forest --> Recipe["Dynamic Buyer Recipe Engine<br/>(Std Ripeness Window | Cherry Mask | Size Guard)"]
+    Recipe --> Valve["Encoder-Synced Pneumatic Ejector<br/>(NOZZLE_ID + ENC_EJECT_TRIGGER)"]
+    HMI["Field Touchscreen SCADA HMI<br/>(1-Tap Presets + Live Yield Preview)"] -->|"Native ctypes / PLC Register"| Recipe
 ```
 
-`TomatoBatchMode` is a line configuration, set once per shift/batch by whoever integrates the firmware — exactly as one would set a "program" on industrial machinery — not a feature computed by the sensor fruit by fruit.
+---
+
+## 3. Spectral Invariance & Verified Field Benchmarks
+
+Raw acquisition data (`data/raw/`) spans **2,647 optical slices / 365 fruit transits** across two acquisition campaigns (`2026-07-09` Day 1 and `2026-07-10` Day 2), yielding **291 clean valid fruits** (**268 Standard**, **23 Cherry**) after automatic `validity_flag == 4` belt-background filtering (74 belt-only transits discarded).
+
+Between Day 1 and Day 2, raw reflected ADC amplitude (`red_mean`, `ir1_mean`) dropped by **~2x** due to ambient illumination/gain shift — causing Day-2 Full Red raw `red_mean` (`1,734`) to fall below Day-1 Green (`1,857`). Replacing raw ADC channels with **`v2_invariant_spectral`** (zero-ADC chromaticity ratios, `RG-NDVI`, `NIR-VIS NDVI`, equatorial peak-`IR2` signature, HSI `hue`/`sat`, and `valid_slice_ratio`) eliminates that covariate shift.
+
+![Domain Shift Invariance](docs/reports/assets/01_domain_shift_invariance.png)
+
+### Standard & Cherry Cross-Validation (5-Fold `StratifiedKFold`, `np.float32` Precision)
+
+| Pipeline Configuration | Std 5-Class Acc | Macro-F1 | Adj ±1 Stage Acc | QWK | Ripeness MAE | Day1→Day2 Shift | Cherry 3-Class CV | Flash ROM |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Legacy `v1_legacy_18` + `rf_35_d6` | 73.88% | 68.50% | — | — | 9.69% | 89.19% | 100.00% | 33.1 KB |
+| **`v2_invariant_spectral` + `et_35_d7` (Champion)** | **78.73%** | **73.16%** | **98.88%** | **0.953** | **8.38%** | **100.00%** | **100.00%** | **63.70 KB total** |
+
+![Confusion Matrices](docs/reports/assets/02_confusion_matrices.png)
+
+![Ripeness Calibration Distribution](docs/reports/assets/06_ripeness_calibration_distribution.png)
+
+### Buyer Sorting Agreement & Pareto Frontier
+
+| Buyer Preset ID | Batch Mode | Acceptance Criteria | Optical Sorting Agreement | Expected Lot Yield |
+| :--- | :---: | :--- | :---: | :---: |
+| `standard_commercial` | `STANDARD` | `40%–100%` (Orange-Yellow to Full Red) | **97.76%** | 57.8% (`155/268`) |
+| `retail_ready_red_orange` | `STANDARD` | `70%–100%` (Red-Orange & Full Red) | **95.15%** | 47.4% (`127/268`) |
+| `export_long_shelf_life` | `STANDARD` | `40%–85%` (Turning to Red-Orange) | **88.43%** | 20.5% (`55/268`) |
+| `canning_sauce_red` | `STANDARD` | `90%–100%` (Mature Full Red only) | **83.96%** | 24.6% (`66/268`) |
+| `cherry_red_only` | `CHERRY` | Red Cherry only | **100.00%** | 30.4% (`7/23`) |
+| `cherry_yellow_only` | `CHERRY` | Yellow Cherry only | **100.00%** | 34.8% (`8/23`) |
+| `cherry_dark_green_specialty` | `CHERRY` | Dark Green Specialty only | **100.00%** | 34.8% (`8/23`) |
+| `cherry_red_yellow_mix` | `CHERRY` | Yellow + Red Cherry | **100.00%** | 65.2% (`15/23`) |
+| `cherry_gourmet_trio` | `CHERRY` | Yellow + Red + Dark Green Specialty | **100.00%** | 100.0% (`23/23`) |
+
+<details>
+<summary>View Buyer Yield Sweep & 15-Configuration Model Ablation Charts</summary>
+
+![Buyer Yield and Accuracy Curves](docs/reports/assets/03_buyer_yield_and_accuracy_curves.png)
+
+![Ablation and Pareto Frontier](docs/reports/assets/04_ablation_and_pareto_frontier.png)
+
+</details>
 
 ---
 
-## Repository Structure
+## 4. Deterministic C99 / C++17 PLC Runtime SDK (`plc/`)
+
+`m2cgen` has been completely retired in favor of a deterministic, reentrant **ISO C99 & C++17 Function Block SDK** with **zero dynamic memory allocation (`malloc`/`free`)**, **`-fno-exceptions -fno-rtti` compatibility**, and **zero warnings** under MSVC (`/W4 /WX`), GCC (`-Wall -Wextra -Werror`), and Clang.
+
+| Metric | Measured Value | Engineering Guarantee |
+| :--- | :---: | :--- |
+| Preorder Tree Node (`tg_tree_node_t`) | **8 bytes** | `float32` threshold, `int16_t` feature index, `uint16_t` jump/leaf |
+| Per-Lane Streaming State (`tg_lane_state_t`) | **368 bytes** | `O(1)` online Welford `double` accumulators (no raw slice buffer) |
+| Full 32-Lane Engine (`tg_engine_t`) | **11,936 bytes** | Active recipe + telemetry + 32 concurrent lanes (`0 B` heap) |
+| Flash Weight Tables (`tomato_model_weights.c`) | **63.70 KB** | `57.58 KB` Standard (`3,251` nodes) + `6.12 KB` Cherry (`427` nodes) |
+| Native x64 Inference Latency (`tg_run_batch_benchmark`) | **0.43–1.42 µs** Std / **0.21–0.82 µs** Cherry | Measured in Release O2 / host benchmark modes |
+| Python ↔ C/C++17 Bit-Exact Parity | **100.00%** | `<= 1.8e-7` FP32 delta across all **2,647 raw slices** and **9 presets** (`1,187/1,187` decisions) |
+
+### Cyclic PLC Integration Example ([`plc/include/tomato_plc.hpp`](plc/include/tomato_plc.hpp))
+
+```cpp
+#include "tomato_plc.hpp"
+
+// Allocates 11,936 bytes statically in .bss (32 lanes, zero heap allocation)
+static tomato_plc::SortingFunctionBlock g_sorter;
+
+void on_standard_shift_start() {
+    // Intuitive field cutoff: keep tomatoes >= 70% ripeness (Red-Orange & Full Red)
+    auto recipe = tomato_plc::SortingFunctionBlock::make_standard_ripeness_recipe(70.0f, 100.0f);
+    g_sorter.init(recipe);
+}
+
+void on_cherry_cultivar_shift() {
+    // Cherry mode: select Red (bit 6) + Dark Green Specialty (bit 7), zero % threshold
+    auto recipe = tomato_plc::SortingFunctionBlock::make_cherry_color_recipe((1u << 6) | (1u << 7));
+    g_sorter.set_recipe(recipe);
+}
+
+void on_optical_slice_irq(const tg_sensor_slice_t& slice) {
+    tg_eject_command_t cmds[2]{};
+    uint32_t emitted = g_sorter.push_slice(slice, cmds);
+    for (uint32_t i = 0; i < emitted; ++i) {
+        if (cmds[i].eject_valve_open) {
+            // Fire pneumatic nozzle cmds[i].nozzle_id at cmds[i].trigger_encoder_step
+        }
+    }
+}
+```
+
+---
+
+## 5. Field Operator Touchscreen HMI (`tomato-grading hmi`)
+
+Designed for rugged industrial touch panels with **zero external CDN dependencies** (works 100% air-gapped):
+
+- **Large Touch Tiles & 1-Tap Buyer Presets** for shift changes on the line.
+- **Standard Mode**: Interactive color-mapped Ripeness Slider (`0% Green` → `25% Yellow-Green` → `50% Orange-Yellow` → `75% Red-Orange` → `100% Full Red`) with instant What-If field yield calculation over 291 campaign fruits.
+- **Cherry Mode**: Dedicated cultivar color buttons (**Yellow**, **Red**, **Dark Green Specialty**) with no misleading ripeness slider.
+- **Live Native PLC Engine**: Executes slice-by-slice directly on the compiled C/C++17 shared library (`NativePlcRuntime`).
+
+```bash
+tomato-grading hmi --host 127.0.0.1 --port 8000
+```
+
+---
+
+## 6. Quick Start & CLI Reference
+
+### Installation
+
+```bash
+git clone https://github.com/pmalfa31-svg/Tomato-Grading-ML.git
+cd Tomato-Grading-ML
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate | Windows: .\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+```
+
+### End-to-End Pipeline Commands
+
+```bash
+tomato-grading info                               # Display grade taxonomy & buyer presets
+tomato-grading validate-schema                    # Validate all 10 raw campaign CSVs against JSON contract
+tomato-grading build-dataset                      # Build 291-fruit feature matrix via O(1) Welford streamer
+tomato-grading train                              # Train FP32 Standard & Cherry champion ExtraTrees models
+tomato-grading benchmark                          # Run full 15-configuration ablation & Pareto benchmark
+tomato-grading export-plc --verify-compile        # Export C99/C++17 weights & compile-check DLL/.so + C++17 FB
+tomato-grading simulate-recipe --preset retail_ready_red_orange --min-ripeness 70
+tomato-grading hmi --host 127.0.0.1 --port 8000   # Launch offline field touchscreen HMI
+tomato-grading report                             # Generate Markdown reports, PNG charts & standalone HTML bundle
+```
+
+---
+
+## 7. Stakeholder Technical Reports & Embedded ESP32 Demo
+
+- **Executive & Buyer Quality Report**: [`docs/reports/01_executive_and_buyer_quality_report.md`](docs/reports/01_executive_and_buyer_quality_report.md)
+- **ML & Spectral Validation Report**: [`docs/reports/02_ml_and_spectral_validation_report.md`](docs/reports/02_ml_and_spectral_validation_report.md)
+- **PLC & Field HMI Integration Manual**: [`docs/reports/03_plc_and_hmi_integration_manual.md`](docs/reports/03_plc_and_hmi_integration_manual.md)
+- **Self-Contained Printable HTML Dossier**: [`docs/reports/technical_report_bundle.html`](docs/reports/technical_report_bundle.html) (open directly in any browser with embedded high-DPI charts)
+- **ESP32 / PlatformIO / Wokwi Firmware Demo**: [`firmware/README.md`](firmware/README.md) & [`firmware/esp32_plc_demo/`](firmware/esp32_plc_demo/) — compiles `plc/src/tomato_plc.c` and `plc/src/tomato_model_weights.c` directly without duplicated headers, streaming authentic 17-column field slices on an SSD1306 OLED + dual valve LEDs.
+
+---
+
+## 8. Repository Structure
 
 ```text
-TOMATO-GRADING-ML/
-│
-├── .github/
-│   └── workflows/
-│       └── tests.yml                       # CI: runs tests/ on every push/PR
-│
-├── .gitignore
-├── LICENSE
-├── requirements.txt
-├── requirements-dev.txt                    # Adds pytest, for development/testing only
-├── README.md                               # This document
-│
+tomato-grading-ML/
+├── .github/workflows/tests.yml      # Multi-stage Linux CI: ruff, mypy --strict, C99/C++17 compile, pytest
 ├── data/
-│   ├── raw/                                # Raw CSV datasets (field acquisition campaigns)
-│   ├── processed/                          # Clean tabular dataset (tomatoes_features.csv)
-│   ├── schema/                             # Data Dictionary (optical_sensor_data_dictionary.xlsx)
-│   └── photos/                             # Visual references and samples for classification
-│
-├── docs/
-│   ├── sorting_classes_taxonomy.md         # Taxonomy of the 8 classes and pneumatic ejection logic
-│   └── images/                             # Charts (confusion matrix, feature importance) used in the README
-│
-├── firmware/
-│   └── tomato_esp32_test/                  # Benchmark sketch on ESP32 (real hardware latency)
-│       ├── tomato_esp32_test.cpp
-│       ├── tomato_core.c
-│       └── tomato_classifier.h
-│
-├── include/
-│   └── tomato_classifier.h                 # Generated C/C++ firmware (2 models, explicit batch mode)
-│
-├── models/
-│   ├── model_standard_metadata.json        # Model metadata (training date, n. samples) -- the .pkl is gitignored
-│   └── model_cherry_metadata.json
-│
-├── src/
-│   ├── data_loader.py                      # Cleaning, hardware filtering, and sessionization
-│   ├── train_model.py                      # Per-batch training, GroupKFold validation, model persistence
-│   └── export_embedded.py                  # Model-to-embedded-C-code translator
-│
-└── tests/
-    ├── conftest.py
-    ├── test_data_loader.py
-    ├── test_train_model.py
-    └── test_export_embedded.py             # Includes a test that compiles the C header with gcc
+│   ├── raw/                         # 10 raw campaign telemetry CSVs (2,647 slices, 2 days)
+│   ├── photos/                      # Reference ripeness stage photos (Stages 01–05)
+│   ├── schema/                      # 17-column sensor JSON schema & campaign manifests
+│   └── processed/                   # Clean 291-fruit feature matrix & summary JSON
+├── docs/reports/                    # Stakeholder Markdown dossiers, 6 high-DPI charts & HTML bundle
+├── firmware/esp32_plc_demo/         # Reproducible PlatformIO + Wokwi ESP32 PLC hardware demo
+├── models/                          # Tracked models_manifest.json & 15-config ablation_benchmark.json
+├── plc/                             # Zero-heap C99 / C++17 PLC SDK (tomato_plc.h/.hpp/.c + weights)
+├── src/tomato_grading/              # Modular Python package (streaming, modeling, codegen, HMI, reporting)
+└── tests/                           # Comprehensive pytest suite (parity, ASGI HMI, CI & release checks)
 ```
 
 ---
 
-## Data Processing & Streaming Math
+## 9. Known Limitations & Engineering Honest Disclosures
 
-The raw data comes from sensors that scan fruit passage in cross-sectional slices along the longitudinal axis. The `src/data_loader.py` module implements:
-
-1. **Hardware Gatekeeper Filtering** — removes belt noise via the optical validity register (`validity_flag == 0` -> valid).
-2. **Fruit Sessionization** — intercepts the rising edge of the scan counter (`frame_id == 1`) to group linear readings into a single feature vector for each physical fruit.
-3. **Streaming Spectrometry (O(1))** — on-the-fly computation of means, standard deviations, and combined chemical indices (ratios between channels).
-
-The output is `data/processed/tomatoes_features.csv`, with one row per fruit and an `is_cherry` column identifying the batch of origin — used to route each fruit to the correct model during training (see next section).
+1. **Physical Caliber Guard (`transit_len <= 12`)**: The single-threshold batch anomaly guard rejects 100% of cherry tomatoes accidentally entering a Standard run, but also triggers on **39/268 (14.6%)** small-caliber standard tomatoes; field operators should always select `Standard` vs. `Cherry` explicitly on the HMI and disable `Eject Batch Size Anomaly` when sorting small-caliber standard lots.
+2. **Cherry Sample Size (`n = 23`)**: Cherry cultivars (`Yellow`, `Red`, `Dark Green Specialty`) achieved `100.00%` 5-fold CV, but represent `23` samples acquired on Campaign Day 2; multi-season acquisition is recommended before locking commercial SLAs.
+3. **Campaign Scope**: Spectral invariance (`100.0%` Day 1 → Day 2) is validated across two acquisition days on a single optical sensor bar; recalibration validation is recommended when deploying on new optical hardware revisions.
 
 ---
 
-## Class Taxonomy
-
-| ID | Class | Batch Type | Outcome |
-|----|--------|:----------:|-------|
-| 0 | Green Standard Tomato | STANDARD | Reject |
-| 1 | Yellow-Green Tomato | STANDARD | Reject |
-| 2 | Orange-Yellow Tomato | STANDARD | Pass |
-| 3 | Red-Orange Tomato | STANDARD | Pass |
-| 4 | Red Standard Tomato | STANDARD | Pass |
-| 5 | Yellow Cherry Tomato | CHERRY | Pass |
-| 6 | Red Cherry Tomato | CHERRY | Pass |
-| 7 | Dark Green Mottled Cherry Tomato | CHERRY | Reject |
-
-Full details of the taxonomy and the size identification rule (based on `transit_len`) are in `docs/sorting_classes_taxonomy.md`.
-
----
-
-## Two-Model Architecture (Batch Mode)
-
-Since in the field batches are always homogeneous and the type is known in advance, the system does not treat `is_cherry` as a measurement to be inferred fruit by fruit: it treats it as an **explicit configuration parameter** chosen upstream, which selects which of the two dedicated models to use.
-
-```python
-# src/train_model.py
-BATCH_CONFIG = {
-    "standard": {"is_cherry_value": 0, "classes": [0, 1, 2, 3, 4]},
-    "cherry":   {"is_cherry_value": 1, "classes": [5, 6, 7]},
-}
-```
-
-`train_and_evaluate_model(data_dir, batch_type="standard")` filters the dataset by batch type before training, and produces a dedicated model with 5 or 3 classes. This separation has two concrete advantages:
-
-- **Each model solves a simpler problem** (5 or 3 classes instead of 8), instead of also having to relearn the standard/cherry distinction on every prediction.
-- **The firmware interface is explicit**: whoever integrates `tomato_classifier.h` declares `BATCH_STANDARD` or `BATCH_CHERRY` just once per shift, with the exact same optical feature schema in both cases (no "special" value hidden among the sensor measurements).
-
-### Consistency check (anomaly detection)
-
-Blindly trusting the batch parameter is a risk: if an anomalous fruit ends up in the wrong bin (e.g., a cherry tomato among the standard ones), the system would not notice. For this reason the pipeline includes a cross-check based on `transit_len` — a real physical measurement (transit length over the sensor, correlated with fruit size):
-
-```python
-# src/train_model.py
-def check_batch_consistency(batch_type, transit_len,
-                             standard_min_transit_len=12,
-                             cherry_max_transit_len=12):
-    if batch_type == "standard":
-        return transit_len > standard_min_transit_len
-    elif batch_type == "cherry":
-        return transit_len <= cherry_max_transit_len
-```
-
-The same thresholds (12 / 12 encoder steps, data verified in `docs/sorting_classes_taxonomy.md`) are replicated in the C firmware via `tomato_check_batch_anomaly()` (see Embedded Firmware section). The threshold is unified at 12 because no cherry tomato in the dataset exceeds that value: using the same limit on the standard side as well captures 100% of cherry tomatoes, reducing false positives on standard tomatoes from 23.5% to 14.6% compared to a threshold chosen without data verification.
-
-> **Note:** a residual 14.6% of false positives on standard tomatoes remains, because there is a real physical overlap between the smaller/shorter standard tomatoes and the larger cherry tomatoes — not eliminable with a single threshold on `transit_len`. Combining `transit_len` with `valid_slices` was tested and discarded: it reduces false positives but causes many true cherry tomatoes to go unrecognized.
-
----
-
-## Machine Learning & Validation Protocol
-
-### Model Selection & Hardware Constraints
-
-The inference engine is a `RandomForestClassifier` (`n_estimators=35`, `max_depth=6`) for each batch, chosen for its direct translatability into native C code with no dependencies — a key requirement for execution on resource-constrained microcontrollers. The maximum depth of 6 limits the conditional branches **per individual tree**; the actual computational cost of an inference is the sum across all 35 trees in the forest, not 6 total branches — see the latency note below.
-
-### Cross-Validation Protocol
-
-Validation uses 5-split `GroupKFold`, grouped by `tomato_id`. Since each physical fruit is scanned only once, `tomato_id` is unique per row: in practice this GroupKFold is equivalent to a standard KFold.
-
-This is a deliberate choice, not a limitation to be fixed: there is no risk of classic leakage (no physical fruit appears twice in the dataset), and grouping by collection day — the more rigorous alternative in theory — **is not applicable to this dataset**: 6 out of 8 classes exist on only one of the two collection days (the three cherry classes exist only on day 2, three intermediate standard classes only on day 1). Holding out an entire day for validation would zero out the training set for precisely those classes.
-
-The actual limitation is not the cross-validation formula, it's that the model has never been validated under different collection conditions (light, calibration, batch) for most classes — more field collection campaigns are needed, not another split.
-
-### Operational Performance (Out-of-Fold, real data)
-
-| Batch | Samples | Classes | Average Accuracy (CV) |
-|---|---|---|---|
-| **STANDARD** | 268 | 5 | 77.98% (± 4.03%) |
-| **CHERRY** | 23 | 3 | 100.00% (± 0.00%) |
-
-> ⚠️ **The CHERRY batch figure should be interpreted with caution.** With only 23 total observations (7-8 per class), the 100% figure is consistent both with a model that is genuinely very effective on a simple problem, and with a sample too small to reliably estimate accuracy. More field data for the cherry batch is needed before validating it for production.
-
-Run `python3 src/train_model.py` to regenerate these numbers on the current dataset — the script also prints the confusion matrix and the ranking of the most discriminative features for each batch.
-
-![Confusion Matrices](docs/images/confusion_matrices.png)
-
-The largest source of error in the standard model is between **Red-Orange and Red Standard** (19 mix-ups out of 38 real Red-Orange cases): the model mainly errs between *adjacent* ripeness stages, not by chance — consistent with the fact that ripening is a continuous spectrum, not sharply separated categories.
-
-![Feature Importance](docs/images/feature_importance.png)
-
----
-
-## Embedded Firmware Export (C/C++)
-
-`src/export_embedded.py` trains both models and generates a single header, `include/tomato_classifier.h`, containing:
-
-- **Two namespaced scoring functions** (`score_standard`, `score_cherry`) — native C code generated by [m2cgen](https://github.com/BayesWitnesses/m2cgen), zero external dependencies.
-- **A `TomatoBatchMode` enum** (`BATCH_STANDARD`, `BATCH_CHERRY`) — the batch configuration parameter.
-- **`tomato_check_batch_anomaly(mode, transit_len)`** — the consistency check described above.
-- **`predict_tomato_class(mode, input)`** — helper function that dispatches to the correct model and always returns the **global** class ID (0-7), regardless of the internal class ordering chosen by m2cgen.
-
-### Firmware usage example
-
-```c
-TomatoBatchMode current_batch = BATCH_STANDARD;  // set ONCE per shift
-
-// for each fruit in transit:
-double input[18] = { /* transit_len, valid_slices, IR1_mean, ... */ };
-
-if (tomato_check_batch_anomaly(current_batch, input[0])) {
-    // fruit physically incompatible with the declared batch -> flag/handle separately
-} else {
-    int classe = predict_tomato_class(current_batch, input);
-    // -> pneumatic command based on `classe`
-}
-```
-
-### ⚠️ C vs C++ Compatibility — read before integrating
-
-The `score_standard()` / `score_cherry()` functions, auto-generated by m2cgen, use **C99** syntax (compound literals, e.g. `(double[]){...}` inside `memcpy`). This syntax is **valid C but not standard C++**: a conforming C++ compiler rejects it with an error such as `taking address of temporary array`, even if the code is wrapped in an `extern "C"` block (which only governs *name mangling*, not the language grammar the compiler must accept).
-
-**How to integrate it correctly:**
-
-| Scenario | Action |
-|---|---|
-| Project entirely in **C** | No action needed: the file compiles as-is. |
-| Project in **C++** (e.g., STM32CubeIDE with mixed C/C++ HAL, or Arduino/ESP32) | Isolate `tomato_classifier.h` in a **separate `.c` compilation unit**, compile it with the C compiler, and link it to the rest of the C++ project via `extern "C"` declarations. Only `predict_tomato_class()` and `tomato_check_batch_anomaly()` are meant for direct use in C++ code. |
-
-A working example of this pattern, verified end-to-end on real ESP32 hardware, is in `firmware/tomato_esp32_test/`:
-
-```text
-firmware/tomato_esp32_test/
-├── tomato_esp32_test.cpp   # C++ sketch (not .ino — see note below) — extern "C" declarations only
-├── tomato_core.c           # Pure C compilation unit — #include "tomato_classifier.h"
-└── tomato_classifier.h     # Generated firmware
-```
-
-> **Why `.cpp` and not `.ino`:** the Arduino/PlatformIO "sketch" preprocessor automatically generates function prototypes and inserts them at the top of the file, *before* custom types (such as `struct TestCase`) have been defined — with parameters passed by reference to a struct, this produces compilation errors (`'TestCase' was not declared in this scope`). Using `.cpp` disables this preprocessor and the file compiles in the order it is written, without surprises.
-
-**Complete hardware demo:** in addition to the latency benchmark, the sketch drives two LEDs (red = reject, green = pass) and a small 128x64 I2C OLED that animates the tomato's passage on the belt up to the "sensor," where the actual inference kicks in. It includes a compile-time switch (`FAST_VERIFY_MODE`) to toggle between a fast verification mode (via serial, for debugging) and a slower, more readable mode designed to be filmed.
-
-**Try the demo from your browser, no hardware needed:** [wokwi.com/projects/471166580602582017](https://wokwi.com/projects/471166580602582017) — full interactive simulation (ESP32 + OLED + LED), same code as the real firmware. Useful for exploring the project without owning a board, but the latency times shown in the simulation **are not representative** of real ones (see below) — for that, refer only to the numbers measured on physical hardware.
-
-### ⚠️ Stack size on FreeRTOS/ESP32
-
-The functions generated by m2cgen use hundreds of temporary arrays allocated on the stack (one for each C99 compound literal, ~1145 in the current header). The default task running `setup()`/`loop()` on Arduino-ESP32 (`loopTask`) has only **8KB** of stack — insufficient, it stack-overflows on the very first call to `score_standard()`. `tomato_esp32_test.cpp` shows the solution: run the inference in a dedicated FreeRTOS task with an explicit larger stack (`xTaskCreatePinnedToCore(..., 32768, ...)`), instead of relying on the default stack.
-
-### Latency — measured, not stated
-
-The `max_depth=6` constraint guarantees at most 6 conditional comparisons **per individual tree**; with `n_estimators=35`, a single inference evaluates up to 35 trees and sums their votes. Rather than inferring latency from tree depth alone, `firmware/tomato_esp32_test/` runs a real benchmark on ESP32 hardware: 16 real fruits (2 for each of the 8 classes), predictions verified against the Python model's output, average latency measured over 2000 repetitions per sample.
-
-**Real results (ESP32, measured with `esp_timer_get_time()`):**
-
-| Model | Average Latency | Notes |
-|---|---|---|
-| STANDARD (5 classes) | ~220-550 µs | Trees always at maximum depth (6) — 28.6 average leaves |
-| CHERRY (3 classes) | ~43-49 µs | Much shorter trees (average depth 2.77) — training dataset too small (23 samples) for the algorithm to find anything else to split beyond 2-3 levels |
-
-Even the worst measured case (~550 µs) is well within margins for a real-time conveyor-belt system — inference alone would use a minimal fraction of any realistic cycle budget for this application.
-
----
-
-## Testing
-
-```bash
-pip install -r requirements-dev.txt
-python3 -m pytest tests/ -v
-```
-
-19 tests, run automatically on every push/PR (see badge at the top). These are not generic tests: several explicitly encode real bugs found during the development of this project, so that if they are accidentally reintroduced, the test fails immediately instead of being discovered on hardware:
-
-- `is_cherry` must never reappear among the training features (the original data leakage bug)
-- the consistency threshold (12 encoder steps) must capture 100% of the real cherry tomatoes in the dataset
-- the exact threshold boundary (`transit_len == 12`) must land on the right side — it's the edge that in the first version would have halved cherry tomato detection
-- the generated C header must **actually compile** with `gcc`, not just "look" correct
-
-## Known Limitations
-
-An honest list of the known limitations of this version, useful for planning next steps:
-
-- **Small dataset**: 291 total fruits collected over just 2 days of field campaigns; the cherry batch has only 23 samples (7-8 per class).
-- **Incomplete multi-day coverage**: the data covers only 2 collection days, and 6 out of 8 classes exist on only one of the two — so the model has never been validated under different conditions (light, calibration, batch, seasonality) for most of the classes. Not solvable by reorganizing cross-validation, more field campaigns are needed (see ML section above).
-- **Residual false positives in the consistency check**: the unified 12-encoder-step threshold captures 100% of cherry tomatoes but still generates 14.6% false positives on standard tomatoes, due to real physical overlap in the data — not solvable with `transit_len` alone (see `docs/sorting_classes_taxonomy.md`).
-- **ESP32 benchmark in "replay" mode**: the measured latency covers only classification inference, not the entire acquisition pipeline (the physical optical sensor is not yet connected).
-
----
-
-## Quick Start & Execution Pipeline
-
-### 1. Environment Preparation
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-
-pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### 2. Pipeline Execution
-
-```bash
-# 1. Load, clean raw data, and compute O(1) features -> data/processed/
-python3 src/data_loader.py
-
-# 2. Train and Out-of-Fold validation FOR BOTH BATCHES (standard + cherry)
-python3 src/train_model.py
-
-# 3. Convert both models into a single C/C++ header -> include/tomato_classifier.h
-python3 src/export_embedded.py
-```
-
-To train/evaluate a single batch in a custom Python script:
-
-```python
-from src.train_model import train_and_evaluate_model
-
-model, feature_cols, df = train_and_evaluate_model("data/raw", batch_type="standard")
-# or batch_type="cherry"
-```
-
-### 3. Real Hardware Benchmark (ESP32)
-
-```bash
-# PlatformIO project: place the 3 files from firmware/tomato_esp32_test/ into src/ and include/
-# required lib_deps in platformio.ini:
-#   adafruit/Adafruit SSD1306@^2.5.7
-#   adafruit/Adafruit GFX Library@^1.11.5
-pio run --target upload
-pio device monitor   # 115200 baud
-
-# Alternatively, try the demo from your browser without hardware:
-# https://wokwi.com/projects/471166580602582017
-```
-
----
-
-*Industrial AI Architecture — Engineered for High-Speed Conveyor Automation.*
-
+> **Legacy v1.0 Archive**: The original v1 prototype (18 GitHub stars history) is preserved untouched under Git tag [`v1.0.0-legacy`](https://github.com/pmalfa31-svg/Tomato-Grading-ML/releases/tag/v1.0.0-legacy) and branch `legacy/v1`.
