@@ -80,7 +80,7 @@ jobs:
           cache: "pip"
 
       - name: Cache PlatformIO toolchains and libraries
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.platformio
           key: ${{ runner.os }}-pio-${{ hashFiles('firmware/esp32_plc_demo/platformio.ini') }}
