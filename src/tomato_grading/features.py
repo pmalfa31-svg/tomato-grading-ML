@@ -24,7 +24,7 @@ METADATA_COLUMNS: tuple[str, ...] = (
     "total_frames",
 )
 
-V1_LEGACY_18_FEATURES: tuple[str, ...] = (
+RAW_ADC_BASELINE_FEATURES: tuple[str, ...] = (
     "transit_len",
     "valid_slices",
     "ir1_mean",
@@ -45,7 +45,7 @@ V1_LEGACY_18_FEATURES: tuple[str, ...] = (
     "ir3_ir2_ratio",
 )
 
-V2_INVARIANT_SPECTRAL_FEATURES: tuple[str, ...] = (
+INVARIANT_SPECTRAL_FEATURES: tuple[str, ...] = (
     "valid_slice_ratio",
     "hue_mean",
     "hue_std",
@@ -66,7 +66,7 @@ V2_INVARIANT_SPECTRAL_FEATURES: tuple[str, ...] = (
     "peak_ir3_ir2_ratio",
 )
 
-V2_FULL_HYBRID_FEATURES: tuple[str, ...] = (
+FULL_HYBRID_FEATURES: tuple[str, ...] = (
     # Kinematics & scan coverage
     "transit_len",
     "valid_slices",
@@ -107,19 +107,19 @@ V2_FULL_HYBRID_FEATURES: tuple[str, ...] = (
     "peak_ir3_ir2_ratio",
 )
 
-ALL_FEATURE_COLUMNS: tuple[str, ...] = V2_FULL_HYBRID_FEATURES
+ALL_FEATURE_COLUMNS: tuple[str, ...] = FULL_HYBRID_FEATURES
 
 FEATURE_SETS: dict[str, tuple[str, ...]] = {
-    "v1_legacy_18": V1_LEGACY_18_FEATURES,
-    "v2_invariant_spectral": V2_INVARIANT_SPECTRAL_FEATURES,
-    "v2_full_hybrid": V2_FULL_HYBRID_FEATURES,
+    "raw_adc_baseline": RAW_ADC_BASELINE_FEATURES,
+    "invariant_spectral": INVARIANT_SPECTRAL_FEATURES,
+    "full_hybrid": FULL_HYBRID_FEATURES,
 }
 
 # Structural invariant: metadata / target columns must never overlap model features.
 assert set(METADATA_COLUMNS).isdisjoint(ALL_FEATURE_COLUMNS)
 
 
-def get_feature_columns(feature_set_name: str = "v2_full_hybrid") -> tuple[str, ...]:
+def get_feature_columns(feature_set_name: str = "full_hybrid") -> tuple[str, ...]:
     """Return the ordered feature column tuple for a named feature set."""
     if feature_set_name not in FEATURE_SETS:
         available = ", ".join(sorted(FEATURE_SETS))

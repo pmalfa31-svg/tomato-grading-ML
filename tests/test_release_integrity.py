@@ -1,4 +1,4 @@
-"""Release integrity tests for v2.0.0 packaging, CI, firmware and README links."""
+"""Release integrity tests for packaging, CI, firmware, documentation, and README links."""
 
 from __future__ import annotations
 
@@ -12,10 +12,10 @@ from tomato_grading import __version__
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_version_is_2_0_0_everywhere() -> None:
-    assert __version__ == "2.0.0"
+def test_version_is_1_0_0_everywhere() -> None:
+    assert __version__ == "1.0.0"
     pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert pyproject["project"]["version"] == "2.0.0"
+    assert pyproject["project"]["version"] == "1.0.0"
 
 
 def test_ci_workflow_enforces_all_quality_and_plc_gates() -> None:
@@ -79,3 +79,23 @@ def test_readme_relative_links_and_images_exist_on_disk() -> None:
             continue
         resolved = (REPO_ROOT / clean).resolve()
         assert resolved.exists(), f"Broken relative README link/image: {target}"
+
+
+def test_docs_have_no_legacy_v1_or_v2_framing() -> None:
+    doc_paths = [
+        REPO_ROOT / "README.md",
+        REPO_ROOT / "firmware" / "README.md",
+        *sorted((REPO_ROOT / "docs" / "reports").glob("*.md")),
+    ]
+    forbidden_tokens = (
+        "v1.0",
+        "v2.0",
+        "Legacy v1",
+        "v1_legacy",
+        "v2_invariant",
+        "v2_full_hybrid",
+    )
+    for doc_path in doc_paths:
+        text = doc_path.read_text(encoding="utf-8")
+        for token in forbidden_tokens:
+            assert token not in text, f"Found {token!r} in {doc_path}"

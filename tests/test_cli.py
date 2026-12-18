@@ -63,7 +63,7 @@ def test_cli_build_dataset_exports_to_tmp_dir(tmp_path: Path) -> None:
     result = runner.invoke(main, ["build-dataset", "--output-dir", str(tmp_path)])
     assert result.exit_code == 0
     assert "Valid fruits=291" in result.output
-    assert (tmp_path / "tomato_features_v2.csv").exists()
+    assert (tmp_path / "tomato_features.csv").exists()
     assert (tmp_path / "dataset_summary.json").exists()
 
 

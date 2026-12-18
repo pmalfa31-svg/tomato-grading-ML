@@ -1,14 +1,14 @@
-# Executive & Buyer Quality Report — Tomato Optical Sorting v2.0
+# Executive & Buyer Quality Report — Tomato Optical Sorting
 
 ## 1. Executive Summary
 
-The **Tomato Grading v2.0** platform upgrades the field optical sorting pipeline from an experimental prototype into an industrial **multi-lane PLC & touchscreen HMI system** built for dynamic buyer specifications.
+The **Tomato Grading ML** platform delivers an industrial **multi-lane PLC & touchscreen HMI system** built for dynamic buyer specifications on optical tomato sorting lines.
 
 - **Real Field Validation**: Evaluated on **291 valid fruits** (2647 raw sensor slices, with 74 belt-background transits automatically filtered) across two acquisition days (`2026-07-09` and `2026-07-10`).
 - **Two Operational Modes**:
   - **Standard Tomatoes (`268` samples)**: Continuous **0%–100% ripeness index** mapped directly to fruit color, achieving **98.88%** ordinal accuracy within ±1 ripeness stage (`QWK = 0.953`, Ripeness MAE **8.38%**) and **95.15%** sorting agreement at the common **70% Retail Ready** cutoff.
   - **Cherry Cultivars (`23` samples)**: Pure **cultivar color selection** (**Yellow**, **Red**, **Dark Green Specialty**) with **100.00%** cross-validated separation across all 5 cherry presets (treating *Dark Green* as an independent gourmet cultivar, not unripe).
-- **Industrial PLC Readiness**: Compiles natively to zero-dependency C99/C++17 with **63.70 KB** Flash weights and **1.42 µs** (Standard) / **0.82 µs** (Cherry) inference latency.
+- **Industrial PLC Readiness**: Compiles natively to zero-dependency C99/C++17 with **63.70 KB** Flash weights and **0.39 µs** (Standard) / **0.33 µs** (Cherry) inference latency.
 
 ---
 

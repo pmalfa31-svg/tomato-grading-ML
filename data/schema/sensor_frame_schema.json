@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "1.0.0",
   "delimiter": ";",
   "has_header": false,
   "num_columns": 17,

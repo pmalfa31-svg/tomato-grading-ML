@@ -234,7 +234,7 @@ def test_feature_sets_whitelist_has_zero_metadata_leakage() -> None:
         assert metadata_set.isdisjoint(cols), f"Metadata leaked into {set_name}"
         assert set(cols).issubset(df.columns)
 
-    invariant_cols = set(FEATURE_SETS["v2_invariant_spectral"])
+    invariant_cols = set(FEATURE_SETS["invariant_spectral"])
     raw_adc_cols = {"ir1_mean", "ir2_mean", "green_mean", "red_mean", "blue_mean", "ir3_mean"}
     assert invariant_cols.isdisjoint(raw_adc_cols)
 

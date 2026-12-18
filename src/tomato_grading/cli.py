@@ -107,10 +107,10 @@ def validate_schema_cmd(repo_root: Path | None) -> None:
     "--output-dir",
     type=click.Path(file_okay=False, path_type=Path),
     default=None,
-    help="Output directory for tomato_features_v2.csv and dataset_summary.json.",
+    help="Output directory for tomato_features.csv and dataset_summary.json.",
 )
 def build_dataset_cmd(repo_root: Path | None, output_dir: Path | None) -> None:
-    """Stream raw campaign CSVs in O(1) memory and export the processed v2 dataset."""
+    """Stream raw campaign CSVs in O(1) memory and export the processed dataset."""
     csv_path, summary_path = export_processed_dataset(repo_root=repo_root, output_dir=output_dir)
     _, summary = build_feature_dataset(repo_root=repo_root)
 

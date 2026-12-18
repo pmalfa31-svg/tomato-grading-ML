@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "1.0.0",
   "models": {
     "standard": {
       "batch_mode": "standard",
@@ -8,7 +8,7 @@
       "n_estimators": 35,
       "max_depth": 7,
       "min_samples_leaf": 1,
-      "feature_set_name": "v2_invariant_spectral",
+      "feature_set_name": "invariant_spectral",
       "feature_columns": [
         "valid_slice_ratio",
         "hue_mean",
@@ -59,7 +59,7 @@
         "rg_ndvi_std": 0.017989,
         "ir1_ir2_ratio": 0.015836
       },
-      "trained_at_utc": "2026-12-17T20:39:48+00:00",
+      "trained_at_utc": "2026-12-18T14:53:39+00:00",
       "artifact_file": "model_standard.joblib"
     },
     "cherry": {
@@ -69,7 +69,7 @@
       "n_estimators": 35,
       "max_depth": 7,
       "min_samples_leaf": 1,
-      "feature_set_name": "v2_invariant_spectral",
+      "feature_set_name": "invariant_spectral",
       "feature_columns": [
         "valid_slice_ratio",
         "hue_mean",
@@ -118,14 +118,14 @@
         "rg_ndvi_std": 0.004916,
         "valid_slice_ratio": 0.0
       },
-      "trained_at_utc": "2026-12-17T20:39:48+00:00",
+      "trained_at_utc": "2026-12-18T14:53:39+00:00",
       "artifact_file": "model_cherry.joblib"
     }
   },
   "evaluation": {
     "standard_cv": {
       "batch_mode": "standard",
-      "feature_set_name": "v2_invariant_spectral",
+      "feature_set_name": "invariant_spectral",
       "model_key": "et_35_d7",
       "n_samples": 268,
       "n_splits": 5,
@@ -204,7 +204,7 @@
     },
     "cherry_cv": {
       "batch_mode": "cherry",
-      "feature_set_name": "v2_invariant_spectral",
+      "feature_set_name": "invariant_spectral",
       "model_key": "et_35_d7",
       "n_samples": 23,
       "n_splits": 5,
@@ -259,7 +259,7 @@
       "estimated_flash_kb": 6.672
     },
     "cross_campaign_domain_shift": {
-      "feature_set_name": "v2_invariant_spectral",
+      "feature_set_name": "invariant_spectral",
       "model_key": "et_35_d7",
       "shared_grade_ids": [
         0,

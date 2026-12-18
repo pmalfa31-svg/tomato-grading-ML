@@ -64,32 +64,37 @@ def test_champion_standard_cv_and_cherry_cv_metrics(processed_df) -> None:
     assert all(acc == pytest.approx(100.0) for acc in chr_cv.recipe_sorting_accuracy_pct.values())
 
 
-def test_v2_invariant_spectral_outperforms_v1_baseline_on_cv_and_domain_shift(processed_df) -> None:
-    v1_cv = evaluate_batch_cv(
+def test_invariant_spectral_outperforms_raw_adc_baseline_on_cv_and_domain_shift(
+    processed_df,
+) -> None:
+    base_cv = evaluate_batch_cv(
         processed_df,
         BatchMode.STANDARD,
-        feature_set_name="v1_legacy_18",
+        feature_set_name="raw_adc_baseline",
         model_key="rf_35_d6",
     )
-    v2_cv = evaluate_batch_cv(
+    champ_cv = evaluate_batch_cv(
         processed_df,
         BatchMode.STANDARD,
         feature_set_name=DEFAULT_FEATURE_SET,
         model_key=DEFAULT_MODEL_KEY,
     )
-    assert v2_cv.accuracy_pct > v1_cv.accuracy_pct
-    assert v2_cv.ripeness_mae_pct is not None and v1_cv.ripeness_mae_pct is not None
-    assert v2_cv.ripeness_mae_pct < v1_cv.ripeness_mae_pct
+    assert champ_cv.accuracy_pct > base_cv.accuracy_pct
+    assert champ_cv.ripeness_mae_pct is not None and base_cv.ripeness_mae_pct is not None
+    assert champ_cv.ripeness_mae_pct < base_cv.ripeness_mae_pct
 
-    v1_shift = evaluate_cross_campaign_domain_shift(
-        processed_df, feature_set_name="v1_legacy_18", model_key="rf_35_d6"
+    base_shift = evaluate_cross_campaign_domain_shift(
+        processed_df, feature_set_name="raw_adc_baseline", model_key="rf_35_d6"
     )
-    v2_shift = evaluate_cross_campaign_domain_shift(
+    champ_shift = evaluate_cross_campaign_domain_shift(
         processed_df, feature_set_name=DEFAULT_FEATURE_SET, model_key=DEFAULT_MODEL_KEY
     )
-    assert v1_shift.day1_to_day2_accuracy_pct < 92.0
-    assert v2_shift.day1_to_day2_accuracy_pct == pytest.approx(100.0)
-    assert v2_shift.mean_cross_campaign_accuracy_pct > v1_shift.mean_cross_campaign_accuracy_pct
+    assert base_shift.day1_to_day2_accuracy_pct < 92.0
+    assert champ_shift.day1_to_day2_accuracy_pct == pytest.approx(100.0)
+    assert (
+        champ_shift.mean_cross_campaign_accuracy_pct
+        > base_shift.mean_cross_campaign_accuracy_pct
+    )
 
 
 def test_trained_model_persistence_roundtrip_and_fp32_inference(

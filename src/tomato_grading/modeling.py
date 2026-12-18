@@ -20,7 +20,7 @@ from tomato_grading.domain import BatchMode, grade_ids_for_batch
 from tomato_grading.features import get_feature_columns
 
 BYTES_PER_PLC_TREE_NODE = 16
-DEFAULT_FEATURE_SET = "v2_invariant_spectral"
+DEFAULT_FEATURE_SET = "invariant_spectral"
 DEFAULT_MODEL_KEY = "et_35_d7"
 
 ModelFamily = Literal["decision_tree", "random_forest", "extra_trees"]
@@ -69,7 +69,7 @@ CANDIDATE_MODELS: dict[str, ModelSpec] = {
         n_estimators=35,
         max_depth=6,
         min_samples_leaf=1,
-        description="v1 legacy Random Forest baseline (35 trees, max depth 6).",
+        description="Random Forest baseline (35 trees, max depth 6).",
     ),
     "rf_50_d7_leaf2": ModelSpec(
         model_key="rf_50_d7_leaf2",
@@ -85,7 +85,7 @@ CANDIDATE_MODELS: dict[str, ModelSpec] = {
         n_estimators=35,
         max_depth=7,
         min_samples_leaf=1,
-        description="v2 Pareto champion Extra Trees (35 trees, max depth 7, ~51 KB Flash).",
+        description="Pareto champion Extra Trees (35 trees, max depth 7, ~51 KB Flash).",
     ),
     "et_50_d7": ModelSpec(
         model_key="et_50_d7",
@@ -307,7 +307,7 @@ def save_model_bundle(
         model_entries[batch_mode.value] = meta
 
     manifest_payload = {
-        "schema_version": "2.0.0",
+        "schema_version": "1.0.0",
         "models": model_entries,
         "evaluation": dict(manifest_metrics),
     }

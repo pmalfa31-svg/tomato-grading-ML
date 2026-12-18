@@ -2,7 +2,7 @@
 
 ## 1. Architecture Overview
 
-The v2.0 PLC runtime eliminates external code generators (`m2cgen`) and runs as a **zero-heap, reentrant C99 / C++17 library** (`plc/include/tomato_plc.h`, `plc/src/tomato_plc.c`, `plc/include/tomato_plc.hpp`, `plc/src/tomato_model_weights.c`):
+The PLC runtime is implemented as a **zero-heap, reentrant C99 / C++17 library** (`plc/include/tomato_plc.h`, `plc/src/tomato_plc.c`, `plc/include/tomato_plc.hpp`, `plc/src/tomato_model_weights.c`):
 
 - **O(1) Streaming Per Lane**: 32 concurrent optical lanes (`TG_MAX_LANES`), Welford online mean/variance in `double`, equatorial `IR2` peak tracking, and modulo-65536 encoder support.
 - **Preorder 8-Byte FP32 Trees**: Static `const` Flash tables with `float32` split thresholds matching Python `np.float32` to `<= 1.8e-7` probability delta (100.00% class & decision parity across all 2,647 raw slices and 9 buyer presets).
@@ -20,8 +20,8 @@ The v2.0 PLC runtime eliminates external code generators (`m2cgen`) and runs as 
 | Standard Model Weights ROM | **57.58 KB** | 3251 nodes, 1643 leaves |
 | Cherry Model Weights ROM | **6.12 KB** | 427 nodes, 231 leaves |
 | Total Flash Weight Tables | **63.70 KB** | Stored in `const` Flash/RODATA |
-| Standard Inference Latency (x64 native) | **1.42 µs** | Measured over 10,000 runs via `tg_run_batch_benchmark` |
-| Cherry Inference Latency (x64 native) | **0.82 µs** | Measured over 10,000 runs via `tg_run_batch_benchmark` |
+| Standard Inference Latency (x64 native) | **0.39 µs** | Measured over 10,000 runs via `tg_run_batch_benchmark` |
+| Cherry Inference Latency (x64 native) | **0.33 µs** | Measured over 10,000 runs via `tg_run_batch_benchmark` |
 
 ---
 

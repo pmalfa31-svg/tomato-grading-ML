@@ -1,12 +1,12 @@
 {
   "entries": [
     {
-      "feature_set_name": "v1_legacy_18",
+      "feature_set_name": "raw_adc_baseline",
       "model_key": "dt_d6",
       "combined_flash_kb": 1.125,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "dt_d6",
         "n_samples": 268,
         "n_splits": 5,
@@ -85,7 +85,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "dt_d6",
         "n_samples": 23,
         "n_splits": 5,
@@ -140,7 +140,7 @@
         "estimated_flash_kb": 0.109
       },
       "cross_campaign": {
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "dt_d6",
         "shared_grade_ids": [
           0,
@@ -154,12 +154,12 @@
       }
     },
     {
-      "feature_set_name": "v1_legacy_18",
+      "feature_set_name": "raw_adc_baseline",
       "model_key": "rf_35_d6",
       "combined_flash_kb": 33.125,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "rf_35_d6",
         "n_samples": 268,
         "n_splits": 5,
@@ -238,7 +238,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "rf_35_d6",
         "n_samples": 23,
         "n_splits": 5,
@@ -293,7 +293,7 @@
         "estimated_flash_kb": 3.172
       },
       "cross_campaign": {
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "rf_35_d6",
         "shared_grade_ids": [
           0,
@@ -307,12 +307,12 @@
       }
     },
     {
-      "feature_set_name": "v1_legacy_18",
+      "feature_set_name": "raw_adc_baseline",
       "model_key": "rf_50_d7_leaf2",
       "combined_flash_kb": 50.75,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "rf_50_d7_leaf2",
         "n_samples": 268,
         "n_splits": 5,
@@ -391,7 +391,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "rf_50_d7_leaf2",
         "n_samples": 23,
         "n_splits": 5,
@@ -446,7 +446,7 @@
         "estimated_flash_kb": 4.594
       },
       "cross_campaign": {
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "rf_50_d7_leaf2",
         "shared_grade_ids": [
           0,
@@ -460,12 +460,12 @@
       }
     },
     {
-      "feature_set_name": "v1_legacy_18",
+      "feature_set_name": "raw_adc_baseline",
       "model_key": "et_35_d7",
       "combined_flash_kb": 57.438,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "et_35_d7",
         "n_samples": 268,
         "n_splits": 5,
@@ -544,7 +544,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "et_35_d7",
         "n_samples": 23,
         "n_splits": 5,
@@ -599,7 +599,7 @@
         "estimated_flash_kb": 7.578
       },
       "cross_campaign": {
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "et_35_d7",
         "shared_grade_ids": [
           0,
@@ -613,12 +613,12 @@
       }
     },
     {
-      "feature_set_name": "v1_legacy_18",
+      "feature_set_name": "raw_adc_baseline",
       "model_key": "et_50_d7",
       "combined_flash_kb": 81.281,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "et_50_d7",
         "n_samples": 268,
         "n_splits": 5,
@@ -697,7 +697,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "et_50_d7",
         "n_samples": 23,
         "n_splits": 5,
@@ -752,7 +752,7 @@
         "estimated_flash_kb": 11.469
       },
       "cross_campaign": {
-        "feature_set_name": "v1_legacy_18",
+        "feature_set_name": "raw_adc_baseline",
         "model_key": "et_50_d7",
         "shared_grade_ids": [
           0,
@@ -766,12 +766,12 @@
       }
     },
     {
-      "feature_set_name": "v2_invariant_spectral",
+      "feature_set_name": "invariant_spectral",
       "model_key": "dt_d6",
       "combined_flash_kb": 1.0,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "dt_d6",
         "n_samples": 268,
         "n_splits": 5,
@@ -850,7 +850,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "dt_d6",
         "n_samples": 23,
         "n_splits": 5,
@@ -905,7 +905,7 @@
         "estimated_flash_kb": 0.109
       },
       "cross_campaign": {
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "dt_d6",
         "shared_grade_ids": [
           0,
@@ -919,12 +919,12 @@
       }
     },
     {
-      "feature_set_name": "v2_invariant_spectral",
+      "feature_set_name": "invariant_spectral",
       "model_key": "rf_35_d6",
       "combined_flash_kb": 33.938,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "rf_35_d6",
         "n_samples": 268,
         "n_splits": 5,
@@ -1003,7 +1003,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "rf_35_d6",
         "n_samples": 23,
         "n_splits": 5,
@@ -1058,7 +1058,7 @@
         "estimated_flash_kb": 2.828
       },
       "cross_campaign": {
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "rf_35_d6",
         "shared_grade_ids": [
           0,
@@ -1072,12 +1072,12 @@
       }
     },
     {
-      "feature_set_name": "v2_invariant_spectral",
+      "feature_set_name": "invariant_spectral",
       "model_key": "rf_50_d7_leaf2",
       "combined_flash_kb": 48.25,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "rf_50_d7_leaf2",
         "n_samples": 268,
         "n_splits": 5,
@@ -1156,7 +1156,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "rf_50_d7_leaf2",
         "n_samples": 23,
         "n_splits": 5,
@@ -1211,7 +1211,7 @@
         "estimated_flash_kb": 4.0
       },
       "cross_campaign": {
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "rf_50_d7_leaf2",
         "shared_grade_ids": [
           0,
@@ -1225,12 +1225,12 @@
       }
     },
     {
-      "feature_set_name": "v2_invariant_spectral",
+      "feature_set_name": "invariant_spectral",
       "model_key": "et_35_d7",
       "combined_flash_kb": 57.469,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "et_35_d7",
         "n_samples": 268,
         "n_splits": 5,
@@ -1309,7 +1309,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "et_35_d7",
         "n_samples": 23,
         "n_splits": 5,
@@ -1364,7 +1364,7 @@
         "estimated_flash_kb": 6.672
       },
       "cross_campaign": {
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "et_35_d7",
         "shared_grade_ids": [
           0,
@@ -1378,12 +1378,12 @@
       }
     },
     {
-      "feature_set_name": "v2_invariant_spectral",
+      "feature_set_name": "invariant_spectral",
       "model_key": "et_50_d7",
       "combined_flash_kb": 82.875,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "et_50_d7",
         "n_samples": 268,
         "n_splits": 5,
@@ -1462,7 +1462,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "et_50_d7",
         "n_samples": 23,
         "n_splits": 5,
@@ -1517,7 +1517,7 @@
         "estimated_flash_kb": 9.25
       },
       "cross_campaign": {
-        "feature_set_name": "v2_invariant_spectral",
+        "feature_set_name": "invariant_spectral",
         "model_key": "et_50_d7",
         "shared_grade_ids": [
           0,
@@ -1531,12 +1531,12 @@
       }
     },
     {
-      "feature_set_name": "v2_full_hybrid",
+      "feature_set_name": "full_hybrid",
       "model_key": "dt_d6",
       "combined_flash_kb": 1.0,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "dt_d6",
         "n_samples": 268,
         "n_splits": 5,
@@ -1615,7 +1615,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "dt_d6",
         "n_samples": 23,
         "n_splits": 5,
@@ -1670,7 +1670,7 @@
         "estimated_flash_kb": 0.109
       },
       "cross_campaign": {
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "dt_d6",
         "shared_grade_ids": [
           0,
@@ -1684,12 +1684,12 @@
       }
     },
     {
-      "feature_set_name": "v2_full_hybrid",
+      "feature_set_name": "full_hybrid",
       "model_key": "rf_35_d6",
       "combined_flash_kb": 34.125,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "rf_35_d6",
         "n_samples": 268,
         "n_splits": 5,
@@ -1768,7 +1768,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "rf_35_d6",
         "n_samples": 23,
         "n_splits": 5,
@@ -1823,7 +1823,7 @@
         "estimated_flash_kb": 3.203
       },
       "cross_campaign": {
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "rf_35_d6",
         "shared_grade_ids": [
           0,
@@ -1837,12 +1837,12 @@
       }
     },
     {
-      "feature_set_name": "v2_full_hybrid",
+      "feature_set_name": "full_hybrid",
       "model_key": "rf_50_d7_leaf2",
       "combined_flash_kb": 49.031,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "rf_50_d7_leaf2",
         "n_samples": 268,
         "n_splits": 5,
@@ -1921,7 +1921,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "rf_50_d7_leaf2",
         "n_samples": 23,
         "n_splits": 5,
@@ -1976,7 +1976,7 @@
         "estimated_flash_kb": 4.5
       },
       "cross_campaign": {
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "rf_50_d7_leaf2",
         "shared_grade_ids": [
           0,
@@ -1990,12 +1990,12 @@
       }
     },
     {
-      "feature_set_name": "v2_full_hybrid",
+      "feature_set_name": "full_hybrid",
       "model_key": "et_35_d7",
       "combined_flash_kb": 57.625,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "et_35_d7",
         "n_samples": 268,
         "n_splits": 5,
@@ -2074,7 +2074,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "et_35_d7",
         "n_samples": 23,
         "n_splits": 5,
@@ -2129,7 +2129,7 @@
         "estimated_flash_kb": 6.578
       },
       "cross_campaign": {
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "et_35_d7",
         "shared_grade_ids": [
           0,
@@ -2143,12 +2143,12 @@
       }
     },
     {
-      "feature_set_name": "v2_full_hybrid",
+      "feature_set_name": "full_hybrid",
       "model_key": "et_50_d7",
       "combined_flash_kb": 83.625,
       "standard_cv": {
         "batch_mode": "standard",
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "et_50_d7",
         "n_samples": 268,
         "n_splits": 5,
@@ -2227,7 +2227,7 @@
       },
       "cherry_cv": {
         "batch_mode": "cherry",
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "et_50_d7",
         "n_samples": 23,
         "n_splits": 5,
@@ -2282,7 +2282,7 @@
         "estimated_flash_kb": 9.938
       },
       "cross_campaign": {
-        "feature_set_name": "v2_full_hybrid",
+        "feature_set_name": "full_hybrid",
         "model_key": "et_50_d7",
         "shared_grade_ids": [
           0,

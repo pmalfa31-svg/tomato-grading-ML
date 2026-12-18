@@ -160,13 +160,13 @@ def export_processed_dataset(
     repo_root: Path | None = None,
     output_dir: Path | None = None,
 ) -> tuple[Path, Path]:
-    """Build the v2 streaming feature dataset and write CSV + summary JSON to disk."""
+    """Build the streaming feature dataset and write CSV + summary JSON to disk."""
     root = resolve_repo_root(repo_root)
     target_dir = output_dir if output_dir is not None else (root / "data" / "processed")
     target_dir.mkdir(parents=True, exist_ok=True)
 
     df, summary = build_feature_dataset(root)
-    csv_path = target_dir / "tomato_features_v2.csv"
+    csv_path = target_dir / "tomato_features.csv"
     summary_path = target_dir / "dataset_summary.json"
 
     df.to_csv(csv_path, index=False, float_format="%.8f")

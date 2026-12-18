@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tomato-grading"
-version = "2.0.0"
+version = "1.0.0"
 description = "Industrial multi-spectral optical tomato sorting pipeline, buyer ripeness recipe engine, and PLC C++17 runtime"
 readme = "README.md"
 license = { text = "MIT" }

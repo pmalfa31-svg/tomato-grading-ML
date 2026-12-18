@@ -206,12 +206,12 @@ void setup() {
     g_display.setTextSize(1);
     g_display.setTextColor(SSD1306_WHITE);
     g_display.setCursor(0, 0);
-    g_display.println("TOMATO PLC v2.0 C++17");
+    g_display.println("TOMATO PLC C++17");
     g_display.println("Initializing SDK...");
     g_display.display();
 
     // Footprint verification
-    Serial.println("\n=== Tomato Grading ML v2.0 - ESP32 PLC SDK ===");
+    Serial.println("\n=== Tomato Grading ML - ESP32 PLC SDK ===");
     Serial.printf("sizeof(tg_tree_node_t)  = %lu B\n", static_cast<unsigned long>(tg_sizeof_tree_node()));
     Serial.printf("sizeof(tg_lane_state_t) = %lu B\n", static_cast<unsigned long>(tg_sizeof_lane_state()));
     Serial.printf("sizeof(tg_engine_t)     = %lu B (32 lanes, 0 heap)\n", static_cast<unsigned long>(tg_sizeof_engine()));

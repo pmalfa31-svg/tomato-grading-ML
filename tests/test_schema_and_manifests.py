@@ -13,7 +13,7 @@ from tomato_grading.schema import (
 
 def test_sensor_frame_schema_has_17_ordered_columns() -> None:
     schema = load_sensor_schema()
-    assert schema.schema_version == "2.0.0"
+    assert schema.schema_version == "1.0.0"
     assert schema.delimiter == ";"
     assert schema.has_header is False
     assert schema.num_columns == 17

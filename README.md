@@ -1,4 +1,4 @@
-# Tomato Grading ML v2.0 — Industrial Optical Sorting & PLC SDK
+# Tomato Grading ML — Industrial Optical Sorting & PLC SDK
 
 [![Industrial CI & PLC SDK Verification](https://github.com/pmalfa31-svg/Tomato-Grading-ML/actions/workflows/tests.yml/badge.svg)](https://github.com/pmalfa31-svg/Tomato-Grading-ML/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -58,7 +58,7 @@ flowchart LR
 
 Raw acquisition data (`data/raw/`) spans **2,647 optical slices / 365 fruit transits** across two acquisition campaigns (`2026-07-09` Day 1 and `2026-07-10` Day 2), yielding **291 clean valid fruits** (**268 Standard**, **23 Cherry**) after automatic `validity_flag == 4` belt-background filtering (74 belt-only transits discarded).
 
-Between Day 1 and Day 2, raw reflected ADC amplitude (`red_mean`, `ir1_mean`) dropped by **~2x** due to ambient illumination/gain shift — causing Day-2 Full Red raw `red_mean` (`1,734`) to fall below Day-1 Green (`1,857`). Replacing raw ADC channels with **`v2_invariant_spectral`** (zero-ADC chromaticity ratios, `RG-NDVI`, `NIR-VIS NDVI`, equatorial peak-`IR2` signature, HSI `hue`/`sat`, and `valid_slice_ratio`) eliminates that covariate shift.
+Between Day 1 and Day 2, raw reflected ADC amplitude (`red_mean`, `ir1_mean`) dropped by **~2x** due to ambient illumination/gain shift — causing Day-2 Full Red raw `red_mean` (`1,734`) to fall below Day-1 Green (`1,857`). Using **`invariant_spectral`** (zero-ADC chromaticity ratios, `RG-NDVI`, `NIR-VIS NDVI`, equatorial peak-`IR2` signature, HSI `hue`/`sat`, and `valid_slice_ratio`) eliminates that covariate shift.
 
 ![Domain Shift Invariance](docs/reports/assets/01_domain_shift_invariance.png)
 
@@ -66,8 +66,8 @@ Between Day 1 and Day 2, raw reflected ADC amplitude (`red_mean`, `ir1_mean`) dr
 
 | Pipeline Configuration | Std 5-Class Acc | Macro-F1 | Adj ±1 Stage Acc | QWK | Ripeness MAE | Day1→Day2 Shift | Cherry 3-Class CV | Flash ROM |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Legacy `v1_legacy_18` + `rf_35_d6` | 73.88% | 68.50% | — | — | 9.69% | 89.19% | 100.00% | 33.1 KB |
-| **`v2_invariant_spectral` + `et_35_d7` (Champion)** | **78.73%** | **73.16%** | **98.88%** | **0.953** | **8.38%** | **100.00%** | **100.00%** | **63.70 KB total** |
+| Raw ADC Baseline (`raw_adc_baseline` + `rf_35_d6`) | 73.88% | 68.50% | — | — | 9.69% | 89.19% | 100.00% | 33.1 KB |
+| **`invariant_spectral` + `et_35_d7` (Champion)** | **78.73%** | **73.16%** | **98.88%** | **0.953** | **8.38%** | **100.00%** | **100.00%** | **63.70 KB total** |
 
 ![Confusion Matrices](docs/reports/assets/02_confusion_matrices.png)
 
@@ -100,7 +100,7 @@ Between Day 1 and Day 2, raw reflected ADC amplitude (`red_mean`, `ir1_mean`) dr
 
 ## 4. Deterministic C99 / C++17 PLC Runtime SDK (`plc/`)
 
-`m2cgen` has been completely retired in favor of a deterministic, reentrant **ISO C99 & C++17 Function Block SDK** with **zero dynamic memory allocation (`malloc`/`free`)**, **`-fno-exceptions -fno-rtti` compatibility**, and **zero warnings** under MSVC (`/W4 /WX`), GCC (`-Wall -Wextra -Werror`), and Clang.
+The PLC runtime is engineered as a deterministic, reentrant **ISO C99 & C++17 Function Block SDK** with **zero dynamic memory allocation (`malloc`/`free`)**, **`-fno-exceptions -fno-rtti` compatibility**, and **zero warnings** under MSVC (`/W4 /WX`), GCC (`-Wall -Wextra -Werror`), and Clang.
 
 | Metric | Measured Value | Engineering Guarantee |
 | :--- | :---: | :--- |
@@ -222,7 +222,3 @@ tomato-grading-ML/
 1. **Physical Caliber Guard (`transit_len <= 12`)**: The single-threshold batch anomaly guard rejects 100% of cherry tomatoes accidentally entering a Standard run, but also triggers on **39/268 (14.6%)** small-caliber standard tomatoes; field operators should always select `Standard` vs. `Cherry` explicitly on the HMI and disable `Eject Batch Size Anomaly` when sorting small-caliber standard lots.
 2. **Cherry Sample Size (`n = 23`)**: Cherry cultivars (`Yellow`, `Red`, `Dark Green Specialty`) achieved `100.00%` 5-fold CV, but represent `23` samples acquired on Campaign Day 2; multi-season acquisition is recommended before locking commercial SLAs.
 3. **Campaign Scope**: Spectral invariance (`100.0%` Day 1 → Day 2) is validated across two acquisition days on a single optical sensor bar; recalibration validation is recommended when deploying on new optical hardware revisions.
-
----
-
-> **Legacy v1.0 Archive**: The original v1 prototype (18 GitHub stars history) is preserved untouched under Git tag [`v1.0.0-legacy`](https://github.com/pmalfa31-svg/Tomato-Grading-ML/releases/tag/v1.0.0-legacy) and branch `legacy/v1`.

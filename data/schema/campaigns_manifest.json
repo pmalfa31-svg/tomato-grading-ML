@@ -1,5 +1,5 @@
 {
-  "manifest_version": "2.0.0",
+  "manifest_version": "1.0.0",
   "description": "Registry of field acquisition campaigns with explicit campaign identifiers for domain-shift auditing.",
   "campaigns": [
     {

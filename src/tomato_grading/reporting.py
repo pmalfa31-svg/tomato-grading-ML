@@ -89,9 +89,9 @@ class _ReportContext:
     dataset_summary: DatasetBuildSummary
     std_cv: BatchCVMetrics
     chr_cv: BatchCVMetrics
-    v1_std_cv: BatchCVMetrics
-    v2_shift: CrossCampaignShiftResult
-    v1_shift: CrossCampaignShiftResult
+    baseline_std_cv: BatchCVMetrics
+    champion_shift: CrossCampaignShiftResult
+    baseline_shift: CrossCampaignShiftResult
     ablation_entries: list[dict[str, Any]]
     std_model: TrainedBatchModel
     chr_model: TrainedBatchModel
@@ -217,14 +217,14 @@ def _collect_report_context(repo_root: Path, temp_dir: Path) -> _ReportContext:
     chr_cv = evaluate_batch_cv(
         df, BatchMode.CHERRY, feature_set_name=DEFAULT_FEATURE_SET, model_key=DEFAULT_MODEL_KEY
     )
-    v1_std_cv = evaluate_batch_cv(
-        df, BatchMode.STANDARD, feature_set_name="v1_legacy_18", model_key="rf_35_d6"
+    baseline_std_cv = evaluate_batch_cv(
+        df, BatchMode.STANDARD, feature_set_name="raw_adc_baseline", model_key="rf_35_d6"
     )
-    v2_shift = evaluate_cross_campaign_domain_shift(
+    champion_shift = evaluate_cross_campaign_domain_shift(
         df, feature_set_name=DEFAULT_FEATURE_SET, model_key=DEFAULT_MODEL_KEY
     )
-    v1_shift = evaluate_cross_campaign_domain_shift(
-        df, feature_set_name="v1_legacy_18", model_key="rf_35_d6"
+    baseline_shift = evaluate_cross_campaign_domain_shift(
+        df, feature_set_name="raw_adc_baseline", model_key="rf_35_d6"
     )
 
     models_dir = repo_root / "models"
@@ -375,9 +375,9 @@ def _collect_report_context(repo_root: Path, temp_dir: Path) -> _ReportContext:
         dataset_summary=dataset_summary,
         std_cv=std_cv,
         chr_cv=chr_cv,
-        v1_std_cv=v1_std_cv,
-        v2_shift=v2_shift,
-        v1_shift=v1_shift,
+        baseline_std_cv=baseline_std_cv,
+        champion_shift=champion_shift,
+        baseline_shift=baseline_shift,
         ablation_entries=ablation_entries,
         std_model=std_model,
         chr_model=chr_model,
@@ -457,8 +457,8 @@ def _plot_domain_shift_invariance(ctx: _ReportContext, assets_dir: Path) -> Path
 
     fig.suptitle(
         f"Cross-Campaign Illumination Shift: Raw ADC vs Invariant Spectral Features "
-        f"(Day1->Day2 Accuracy: {ctx.v1_shift.day1_to_day2_accuracy_pct:.1f}% -> "
-        f"{ctx.v2_shift.day1_to_day2_accuracy_pct:.1f}%)",
+        f"(Day1->Day2 Accuracy: {ctx.baseline_shift.day1_to_day2_accuracy_pct:.1f}% -> "
+        f"{ctx.champion_shift.day1_to_day2_accuracy_pct:.1f}%)",
         fontsize=12,
         fontweight="bold",
     )
@@ -600,11 +600,11 @@ def _plot_ablation_and_pareto(ctx: _ReportContext, assets_dir: Path) -> Path:
 
     ax_left = axes[0]
     _style_axis(ax_left)
-    fsets = ["v1_legacy_18", "v2_invariant_spectral", "v2_full_hybrid"]
+    fsets = ["raw_adc_baseline", "invariant_spectral", "full_hybrid"]
     fset_labels = [
-        "v1 Legacy\n(18 raw+ratio)",
-        "v2 Invariant\n(18 spectral)",
-        "v2 Full Hybrid\n(33 features)",
+        "Raw ADC\n(18 raw+ratio)",
+        "Invariant\n(18 spectral)",
+        "Full Hybrid\n(33 features)",
     ]
     best_acc = []
     best_shift = []
@@ -634,9 +634,9 @@ def _plot_ablation_and_pareto(ctx: _ReportContext, assets_dir: Path) -> Path:
     ax_right = axes[1]
     _style_axis(ax_right)
     color_map = {
-        "v1_legacy_18": "#94a3b8",
-        "v2_invariant_spectral": "#16a34a",
-        "v2_full_hybrid": "#0284c7",
+        "raw_adc_baseline": "#94a3b8",
+        "invariant_spectral": "#16a34a",
+        "full_hybrid": "#0284c7",
     }
     for entry in ctx.ablation_entries:
         fs = str(entry["feature_set_name"])
@@ -644,19 +644,19 @@ def _plot_ablation_and_pareto(ctx: _ReportContext, assets_dir: Path) -> Path:
         kb = float(entry["combined_flash_kb"])
         acc = float(entry["standard_cv"]["accuracy_pct"])
         is_champ = fs == DEFAULT_FEATURE_SET and mk == DEFAULT_MODEL_KEY
-        is_v1 = fs == "v1_legacy_18" and mk == "rf_35_d6"
+        is_base = fs == "raw_adc_baseline" and mk == "rf_35_d6"
         ax_right.scatter(
             kb,
             acc,
-            s=150 if (is_champ or is_v1) else 70,
-            color="#dc2626" if is_v1 else color_map[fs],
-            edgecolors="#0f172a" if (is_champ or is_v1) else "#ffffff",
-            linewidth=1.6 if (is_champ or is_v1) else 0.7,
+            s=150 if (is_champ or is_base) else 70,
+            color="#dc2626" if is_base else color_map[fs],
+            edgecolors="#0f172a" if (is_champ or is_base) else "#ffffff",
+            linewidth=1.6 if (is_champ or is_base) else 0.7,
             zorder=5 if is_champ else 3,
         )
         if is_champ:
             ax_right.annotate(
-                f"v2 Champion ({mk})\n{acc:.2f}% @ {kb:.1f} KB",
+                f"Champion ({mk})\n{acc:.2f}% @ {kb:.1f} KB",
                 xy=(kb, acc),
                 xytext=(kb - 26, acc - 2.3),
                 fontsize=8.2,
@@ -664,9 +664,9 @@ def _plot_ablation_and_pareto(ctx: _ReportContext, assets_dir: Path) -> Path:
                 color="#14532d",
                 arrowprops={"arrowstyle": "->", "color": "#15803d"},
             )
-        elif is_v1:
+        elif is_base:
             ax_right.annotate(
-                f"v1 Baseline ({mk})\n{acc:.2f}% @ {kb:.1f} KB",
+                f"Raw ADC Baseline ({mk})\n{acc:.2f}% @ {kb:.1f} KB",
                 xy=(kb, acc),
                 xytext=(kb + 6, acc - 2.2),
                 fontsize=8.2,
@@ -676,10 +676,10 @@ def _plot_ablation_and_pareto(ctx: _ReportContext, assets_dir: Path) -> Path:
             )
 
     legend_handles = [
-        Patch(facecolor="#16a34a", label="v2_invariant_spectral"),
-        Patch(facecolor="#0284c7", label="v2_full_hybrid"),
-        Patch(facecolor="#94a3b8", label="v1_legacy_18"),
-        Patch(facecolor="#dc2626", label="v1 Baseline (rf_35_d6)"),
+        Patch(facecolor="#16a34a", label="invariant_spectral"),
+        Patch(facecolor="#0284c7", label="full_hybrid"),
+        Patch(facecolor="#94a3b8", label="raw_adc_baseline"),
+        Patch(facecolor="#dc2626", label="Raw ADC Baseline (rf_35_d6)"),
     ]
     ax_right.legend(handles=legend_handles, loc="lower right", fontsize=8)
     ax_right.set_xlabel("Estimated PLC Flash Budget (KB)", fontsize=9.5, fontweight="bold")
@@ -800,14 +800,14 @@ def _render_executive_md(ctx: _ReportContext) -> str:
 
     return "\n".join(
         [
-            "# Executive & Buyer Quality Report — Tomato Optical Sorting v2.0",
+            "# Executive & Buyer Quality Report — Tomato Optical Sorting",
             "",
             "## 1. Executive Summary",
             "",
             (
-                "The **Tomato Grading v2.0** platform upgrades the field optical sorting pipeline "
-                "from an experimental prototype into an industrial **multi-lane PLC & touchscreen "
-                "HMI system** built for dynamic buyer specifications."
+                "The **Tomato Grading ML** platform delivers an industrial "
+                "**multi-lane PLC & touchscreen HMI system** built for dynamic buyer "
+                "specifications on optical tomato sorting lines."
             ),
             "",
             (
@@ -949,7 +949,7 @@ def _render_ml_report_md(ctx: _ReportContext) -> str:
 
     return "\n".join(
         [
-            "# ML & Spectral Validation Report — Tomato Optical Sorting v2.0",
+            "# ML & Spectral Validation Report — Tomato Optical Sorting",
             "",
             "## 1. Raw Telemetry & Streaming Feature Engineering",
             "",
@@ -964,18 +964,19 @@ def _render_ml_report_md(ctx: _ReportContext) -> str:
                 f"({day1_cnt} Day 1 + {day2_cnt} Day 2)."
             ),
             "",
-            "### Why `v2_invariant_spectral` Replaces Raw ADC Intensities",
+            "### Why `invariant_spectral` Outperforms Raw ADC Intensities",
             "",
             (
                 "Campaign Day 2 exhibited ~50% lower absolute ADC reflectance (`red_mean` and "
                 "`ir1_mean`) and shorter transit lengths than Day 1. Training on raw ADC "
-                "intensities (`v1_legacy_18` + `rf_35_d6`) degraded `Day 1 -> Day 2` "
-                f"generalization to **{ctx.v1_shift.day1_to_day2_accuracy_pct:.2f}%**. Switching "
-                "to the 18 illumination/gain-invariant spectral features (`r_chromaticity`, "
-                "`g_chromaticity`, `rg_ndvi`, `nir_vis_ndvi`, equatorial peak-`IR2` signature, "
-                "HSI `hue`/`sat`, `valid_slice_ratio`) with `et_35_d7` raises `Day 1 -> Day 2` "
-                f"cross-campaign accuracy to **{ctx.v2_shift.day1_to_day2_accuracy_pct:.2f}%** "
-                f"(mean **{ctx.v2_shift.mean_cross_campaign_accuracy_pct:.2f}%**)."
+                "intensities (`raw_adc_baseline` + `rf_35_d6`) degraded `Day 1 -> Day 2` "
+                f"generalization to **{ctx.baseline_shift.day1_to_day2_accuracy_pct:.2f}%**. "
+                "Switching to the 18 illumination/gain-invariant spectral features "
+                "(`r_chromaticity`, `g_chromaticity`, `rg_ndvi`, `nir_vis_ndvi`, equatorial "
+                "peak-`IR2` signature, HSI `hue`/`sat`, `valid_slice_ratio`) with `et_35_d7` "
+                "raises `Day 1 -> Day 2` cross-campaign accuracy to "
+                f"**{ctx.champion_shift.day1_to_day2_accuracy_pct:.2f}%** "
+                f"(mean **{ctx.champion_shift.mean_cross_campaign_accuracy_pct:.2f}%**)."
             ),
             "",
             "![Domain Shift Invariance](assets/01_domain_shift_invariance.png)",
@@ -990,12 +991,12 @@ def _render_ml_report_md(ctx: _ReportContext) -> str:
             ),
             "",
             (
-                "- **v1 Legacy Baseline (`v1_legacy_18` + `rf_35_d6`)**: Accuracy "
-                f"**{ctx.v1_std_cv.accuracy_pct:.2f}%**, Macro-F1 "
-                f"**{ctx.v1_std_cv.macro_f1_pct:.2f}%**, Ripeness MAE "
-                f"**{ctx.v1_std_cv.ripeness_mae_pct:.2f}%**."
+                "- **Raw ADC Baseline (`raw_adc_baseline` + `rf_35_d6`)**: Accuracy "
+                f"**{ctx.baseline_std_cv.accuracy_pct:.2f}%**, Macro-F1 "
+                f"**{ctx.baseline_std_cv.macro_f1_pct:.2f}%**, Ripeness MAE "
+                f"**{ctx.baseline_std_cv.ripeness_mae_pct:.2f}%**."
             ),
-            f"- **v2 Champion (`{DEFAULT_FEATURE_SET}` + `{DEFAULT_MODEL_KEY}`)**:",
+            f"- **Production Champion (`{DEFAULT_FEATURE_SET}` + `{DEFAULT_MODEL_KEY}`)**:",
             (
                 f"  - Standard 5-Class Accuracy: **{ctx.std_cv.accuracy_pct:.2f}%** "
                 f"(Macro-F1 **{ctx.std_cv.macro_f1_pct:.2f}%**)"
@@ -1118,10 +1119,9 @@ def _render_plc_manual_md(ctx: _ReportContext) -> str:
             "## 1. Architecture Overview",
             "",
             (
-                "The v2.0 PLC runtime eliminates external code generators (`m2cgen`) and runs as "
-                "a **zero-heap, reentrant C99 / C++17 library** (`plc/include/tomato_plc.h`, "
-                "`plc/src/tomato_plc.c`, `plc/include/tomato_plc.hpp`, "
-                "`plc/src/tomato_model_weights.c`):"
+                "The PLC runtime is implemented as a **zero-heap, reentrant C99 / C++17 library** "
+                "(`plc/include/tomato_plc.h`, `plc/src/tomato_plc.c`, "
+                "`plc/include/tomato_plc.hpp`, `plc/src/tomato_model_weights.c`):"
             ),
             "",
             (
@@ -1304,7 +1304,7 @@ def _render_html_bundle(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tomato Grading v2.0 — Technical Engineering Dossier</title>
+  <title>Tomato Grading ML — Technical Engineering Dossier</title>
   <style>
     :root {{
       --ink: #0f172a;
@@ -1421,7 +1421,7 @@ def _render_html_bundle(
 <body>
   <div class="container">
     <header class="hero">
-      <h1>Tomato Grading v2.0 &mdash; Technical Engineering Dossier</h1>
+      <h1>Tomato Grading ML &mdash; Technical Engineering Dossier</h1>
       <p>
         Unified stakeholder documentation covering Buyer Quality &amp; Ripeness Acceptance,
         Spectral ML Validation &amp; Domain-Shift Invariance, and C99/C++17 Industrial PLC.
@@ -1445,8 +1445,8 @@ def _render_html_bundle(
       <div class="kpi">
         <span>CROSS-CAMPAIGN DAY 1&rarr;2</span>
         <strong>
-          {ctx.v2_shift.day1_to_day2_accuracy_pct:.1f}%
-          (vs {ctx.v1_shift.day1_to_day2_accuracy_pct:.1f}% v1)
+          {ctx.champion_shift.day1_to_day2_accuracy_pct:.1f}%
+          (vs {ctx.baseline_shift.day1_to_day2_accuracy_pct:.1f}% raw ADC)
         </strong>
       </div>
       <div class="kpi">
@@ -1501,8 +1501,8 @@ def _render_html_bundle(
       <p>
         Illumination gain shifted by ~2&times; between Campaign Day 1 and Day 2. Replacing raw ADC
         intensities with 18 illumination-invariant spectral features
-        (<code>v2_invariant_spectral</code>) and Extra Trees (<code>et_35_d7</code>) lifts
-        5-class CV accuracy from {ctx.v1_std_cv.accuracy_pct:.2f}% to
+        (<code>invariant_spectral</code>) and Extra Trees (<code>et_35_d7</code>) lifts
+        5-class CV accuracy from {ctx.baseline_std_cv.accuracy_pct:.2f}% to
         <strong>{ctx.std_cv.accuracy_pct:.2f}%</strong> and eliminates Day 1&rarr;Day 2 collapse.
       </p>
       <figure>

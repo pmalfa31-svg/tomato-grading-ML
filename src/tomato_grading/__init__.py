@@ -39,10 +39,10 @@ from tomato_grading.features import (
     ALL_FEATURE_COLUMNS,
     EPSILON,
     FEATURE_SETS,
+    FULL_HYBRID_FEATURES,
+    INVARIANT_SPECTRAL_FEATURES,
     METADATA_COLUMNS,
-    V1_LEGACY_18_FEATURES,
-    V2_FULL_HYBRID_FEATURES,
-    V2_INVARIANT_SPECTRAL_FEATURES,
+    RAW_ADC_BASELINE_FEATURES,
     get_feature_columns,
 )
 from tomato_grading.hmi import GRADE_SWATCH_HEX, HmiPlcController, create_hmi_app
@@ -100,7 +100,7 @@ from tomato_grading.streaming import (
     encoder_delta_u16,
 )
 
-__version__ = "2.0.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "ALL_FEATURE_COLUMNS",
@@ -112,14 +112,14 @@ __all__ = [
     "ENCODER_MODULO",
     "EPSILON",
     "FEATURE_SETS",
+    "FULL_HYBRID_FEATURES",
     "GRADES",
     "GRADE_BY_ID",
     "GRADE_BY_PREFIX",
     "GRADE_SWATCH_HEX",
+    "INVARIANT_SPECTRAL_FEATURES",
     "METADATA_COLUMNS",
-    "V1_LEGACY_18_FEATURES",
-    "V2_FULL_HYBRID_FEATURES",
-    "V2_INVARIANT_SPECTRAL_FEATURES",
+    "RAW_ADC_BASELINE_FEATURES",
     "AblationBenchmarkReport",
     "AblationEntry",
     "BatchCVMetrics",
