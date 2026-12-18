@@ -78,6 +78,7 @@ from tomato_grading.recipes import (
     evaluate_sorting_decision,
     get_buyer_preset,
 )
+from tomato_grading.reporting import ReportArtifacts, generate_technical_reports
 from tomato_grading.schema import (
     CampaignEntry,
     CampaignFileEntry,
@@ -144,6 +145,7 @@ __all__ = [
     "PlcExportSummary",
     "RawSensorSlice",
     "RejectionReason",
+    "ReportArtifacts",
     "SchemaValidationReport",
     "SensorFrameSchema",
     "SortingDecision",
@@ -169,6 +171,7 @@ __all__ = [
     "export_processed_dataset",
     "find_native_compiler",
     "flatten_estimator_preorder",
+    "generate_technical_reports",
     "get_buyer_preset",
     "get_feature_columns",
     "get_model_spec",
