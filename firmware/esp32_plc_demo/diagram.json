@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "author": "Tomato Grading ML Contributors",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled1",
+      "top": -115,
+      "left": 180,
+      "attrs": {
+        "i2cAddress": "0x3c"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_keep",
+      "top": 40,
+      "left": 240,
+      "attrs": {
+        "color": "green",
+        "label": "KEEP"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_eject",
+      "top": 110,
+      "left": 240,
+      "attrs": {
+        "color": "red",
+        "label": "EJECT VALVE"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_keep",
+      "top": 95,
+      "left": 165,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_eject",
+      "top": 165,
+      "left": 165,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:3V3", "oled1:VCC", "red", [ "h-20", "v-90" ] ],
+    [ "esp:GND.1", "oled1:GND", "black", [ "h-12", "v-80" ] ],
+    [ "esp:22", "oled1:SCL", "yellow", [ "h30", "v-130" ] ],
+    [ "esp:21", "oled1:SDA", "cyan", [ "h40", "v-120" ] ],
+    [ "esp:4", "r_keep:1", "green", [ "h40" ] ],
+    [ "r_keep:2", "led_keep:A", "green", [ "h10" ] ],
+    [ "led_keep:C", "esp:GND.2", "black", [ "v10", "h-80" ] ],
+    [ "esp:5", "r_eject:1", "red", [ "h40" ] ],
+    [ "r_eject:2", "led_eject:A", "red", [ "h10" ] ],
+    [ "led_eject:C", "esp:GND.2", "black", [ "v10", "h-80" ] ]
+  ],
+  "dependencies": {}
+}
