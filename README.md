@@ -5,6 +5,8 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
 [![PLC Runtime C99 / C++17](https://img.shields.io/badge/PLC%20Runtime-ISO%20C99%20%2F%20C%2B%2B17-00599C.svg)](plc/include/tomato_plc.hpp)
 [![Zero Heap Allocation](https://img.shields.io/badge/Heap%20Allocation-0%20Bytes-16A34A.svg)](plc/include/tomato_plc.h)
+[![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-261230.svg)](pyproject.toml)
+[![Typed: mypy strict](https://img.shields.io/badge/Typed-mypy%20strict-1E40AF.svg)](pyproject.toml)
 
 Industrial multi-spectral optical tomato sorting platform combining an **illumination-invariant Python ML pipeline**, a **zero-heap reentrant C99 / C++17 PLC runtime (`plc/`)**, a **rugged offline touchscreen SCADA/HMI** for field operators (`tomato-grading hmi`), **stakeholder technical dossiers** (`tomato-grading report`), and a **reproducible ESP32 / Wokwi hardware demo** (`firmware/esp32_plc_demo/`).
 
@@ -20,10 +22,20 @@ Field operators select buyer quality cutoffs on an intuitive **0%–100% color-a
 | Grade ID | Code | Color Label | Ripeness Anchor | Commercial Harvest Role |
 | :---: | :--- | :--- | :---: | :--- |
 | `0` | `STD_GREEN` | **Green** | `0%` | Unripe reject / green specialty |
-| `1` | `STD_YELLOW_GREEN` | **Yellow-Green** | `25%` | Early breaker / retail reject |
-| `2` | `STD_ORANGE_YELLOW` | **Orange-Yellow** | `50%` | Turning / long-transit export |
+| `1` | `STD_BREAKER` | **Yellow-Green** | `25%` | Early breaker / retail reject |
+| `2` | `STD_TURNING` | **Orange-Yellow** | `50%` | Turning / long-transit export |
 | `3` | `STD_LIGHT_RED` | **Red-Orange** | `75%` | Retail ready / shelf-ripening |
 | `4` | `STD_MATURE_RED` | **Full Red** | `100%` | Mature red / canning & retail |
+
+<table>
+  <tr>
+    <td align="center"><img src="data/photos/01_green.jpg" width="150" alt="0% Green"><br/><sub><b>0% Green</b></sub></td>
+    <td align="center"><img src="data/photos/02_yellow_green.jpg" width="150" alt="25% Yellow-Green"><br/><sub><b>25% Yellow-Green</b></sub></td>
+    <td align="center"><img src="data/photos/03_orange_yellow.jpg" width="150" alt="50% Orange-Yellow"><br/><sub><b>50% Orange-Yellow</b></sub></td>
+    <td align="center"><img src="data/photos/04_red_orange.jpg" width="150" alt="75% Red-Orange"><br/><sub><b>75% Red-Orange</b></sub></td>
+    <td align="center"><img src="data/photos/05_full_red.jpg" width="150" alt="100% Full Red"><br/><sub><b>100% Full Red</b></sub></td>
+  </tr>
+</table>
 
 - **Retail Ready Cutoff (`>= 70%`)**: Keeps **Red-Orange (`75%`) & Full Red (`100%`)**, ejects unripe or turning fruit.
 - **Canning / Pure Red (`>= 90%`)**: Keeps only mature **Full Red (`100%`)** lots.
@@ -45,7 +57,7 @@ Cherry batches **never use ripeness percentages** (`ripeness_pct = None`): *Dark
 ```mermaid
 flowchart LR
     Sensor["17-Col Optical Line-Scan Bar<br/>(6 VIS/NIR + HSI + 16-bit Encoder)"] --> Stream["O(1) Multi-Lane Welford Aggregator<br/>(368 B/lane | Belt Filter | Peak IR2)"]
-    Stream --> Features["18 Zero-ADC Spectral Features (FP32)<br/>(Chromaticity | RG/NIR NDVI | Peak Sig)"]
+    Stream --> Features["18 Illumination-Invariant Spectral Features (FP32)<br/>(Chromaticity | RG/NIR NDVI | Peak Sig)"]
     Features --> Forest["8-Byte Preorder ExtraTrees Forest<br/>(35 Trees | Depth <= 7 | 63.70 KB ROM)"]
     Forest --> Recipe["Dynamic Buyer Recipe Engine<br/>(Std Ripeness Window | Cherry Mask | Size Guard)"]
     Recipe --> Valve["Encoder-Synced Pneumatic Ejector<br/>(NOZZLE_ID + ENC_EJECT_TRIGGER)"]
@@ -66,8 +78,8 @@ Between Day 1 and Day 2, raw reflected ADC amplitude (`red_mean`, `ir1_mean`) dr
 
 | Pipeline Configuration | Std 5-Class Acc | Macro-F1 | Adj ±1 Stage Acc | QWK | Ripeness MAE | Day1→Day2 Shift | Cherry 3-Class CV | Flash ROM |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Raw ADC Baseline (`raw_adc_baseline` + `rf_35_d6`) | 73.88% | 68.50% | — | — | 9.69% | 89.19% | 100.00% | 33.1 KB |
-| **`invariant_spectral` + `et_35_d7` (Champion)** | **78.73%** | **73.16%** | **98.88%** | **0.953** | **8.38%** | **100.00%** | **100.00%** | **63.70 KB total** |
+| Raw ADC Baseline (`raw_adc_baseline` + `rf_35_d6`) | 73.88% | 68.50% | — | — | 9.69% | 89.19% | 100.00% | 37.2 KB |
+| **`invariant_spectral` + `et_35_d7` (Champion)** | **78.73%** | **73.16%** | **98.88%** | **0.953** | **8.38%** | **100.00%** | **100.00%** | **63.70 KB** |
 
 ![Confusion Matrices](docs/reports/assets/02_confusion_matrices.png)
 
@@ -108,8 +120,8 @@ The PLC runtime is engineered as a deterministic, reentrant **ISO C99 & C++17 Fu
 | Per-Lane Streaming State (`tg_lane_state_t`) | **368 bytes** | `O(1)` online Welford `double` accumulators (no raw slice buffer) |
 | Full 32-Lane Engine (`tg_engine_t`) | **11,936 bytes** | Active recipe + telemetry + 32 concurrent lanes (`0 B` heap) |
 | Flash Weight Tables (`tomato_model_weights.c`) | **63.70 KB** | `57.58 KB` Standard (`3,251` nodes) + `6.12 KB` Cherry (`427` nodes) |
-| Native x64 Inference Latency (`tg_run_batch_benchmark`) | **0.43–1.42 µs** Std / **0.21–0.82 µs** Cherry | Measured in Release O2 / host benchmark modes |
-| Python ↔ C/C++17 Bit-Exact Parity | **100.00%** | `<= 1.8e-7` FP32 delta across all **2,647 raw slices** and **9 presets** (`1,187/1,187` decisions) |
+| Native x64 Inference Latency | **< 1 µs** per fruit (Standard & Cherry) | Host-dependent; reproduce with `tomato-grading export-plc --verify-compile` |
+| Python ↔ C/C++17 Decision Parity | **100.00%** | `<= 1.8e-7` FP32 delta across all **2,647 raw slices** and **9 presets** (`1,187/1,187` decisions) |
 
 ### Cyclic PLC Integration Example ([`plc/include/tomato_plc.hpp`](plc/include/tomato_plc.hpp))
 
@@ -217,8 +229,17 @@ tomato-grading-ML/
 
 ---
 
-## 9. Known Limitations & Engineering Honest Disclosures
+## 9. Known Limitations
 
 1. **Physical Caliber Guard (`transit_len <= 12`)**: The single-threshold batch anomaly guard rejects 100% of cherry tomatoes accidentally entering a Standard run, but also triggers on **39/268 (14.6%)** small-caliber standard tomatoes; field operators should always select `Standard` vs. `Cherry` explicitly on the HMI and disable `Eject Batch Size Anomaly` when sorting small-caliber standard lots.
 2. **Cherry Sample Size (`n = 23`)**: Cherry cultivars (`Yellow`, `Red`, `Dark Green Specialty`) achieved `100.00%` 5-fold CV, but represent `23` samples acquired on Campaign Day 2; multi-season acquisition is recommended before locking commercial SLAs.
 3. **Campaign Scope**: Spectral invariance (`100.0%` Day 1 → Day 2) is validated across two acquisition days on a single optical sensor bar; recalibration validation is recommended when deploying on new optical hardware revisions.
+
+---
+
+## 10. Contributing, Citation & License
+
+- **Contributing & Quality Standards**: See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`SECURITY.md`](SECURITY.md).
+- **Release History**: See [`CHANGELOG.md`](CHANGELOG.md).
+- **Citation**: If you reference this platform or campaign dataset, cite [`CITATION.cff`](CITATION.cff).
+- **License**: Released under the [`MIT License`](LICENSE).

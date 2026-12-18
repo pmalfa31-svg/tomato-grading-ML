@@ -10,11 +10,16 @@ import numpy as np
 
 from tomato_grading.domain import BatchMode
 from tomato_grading.features import ALL_FEATURE_COLUMNS
-from tomato_grading.modeling import TrainedBatchModel
+from tomato_grading.modeling import (
+    PLC_FLOAT_BYTES,
+    PLC_NODE_BYTES,
+    PLC_ROOT_INDEX_BYTES,
+    TrainedBatchModel,
+)
 
-BYTES_PER_NODE = 8
-BYTES_PER_FLOAT = 4
-BYTES_PER_ROOT_IDX = 2
+BYTES_PER_NODE = PLC_NODE_BYTES
+BYTES_PER_FLOAT = PLC_FLOAT_BYTES
+BYTES_PER_ROOT_IDX = PLC_ROOT_INDEX_BYTES
 
 
 @dataclass(frozen=True, slots=True)

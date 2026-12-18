@@ -19,7 +19,9 @@ from sklearn.tree import DecisionTreeClassifier
 from tomato_grading.domain import BatchMode, grade_ids_for_batch
 from tomato_grading.features import get_feature_columns
 
-BYTES_PER_PLC_TREE_NODE = 16
+PLC_NODE_BYTES = 8
+PLC_FLOAT_BYTES = 4
+PLC_ROOT_INDEX_BYTES = 2
 DEFAULT_FEATURE_SET = "invariant_spectral"
 DEFAULT_MODEL_KEY = "et_35_d7"
 
@@ -85,7 +87,7 @@ CANDIDATE_MODELS: dict[str, ModelSpec] = {
         n_estimators=35,
         max_depth=7,
         min_samples_leaf=1,
-        description="Pareto champion Extra Trees (35 trees, max depth 7, ~51 KB Flash).",
+        description="Pareto champion Extra Trees (35 trees, max depth 7).",
     ),
     "et_50_d7": ModelSpec(
         model_key="et_50_d7",
@@ -147,6 +149,21 @@ def count_estimator_nodes(estimator: TreeEnsembleEstimator) -> int:
     if hasattr(raw, "estimators_"):
         return int(sum(int(tree.tree_.node_count) for tree in raw.estimators_))
     return int(raw.tree_.node_count)
+
+
+def estimate_plc_rom_bytes(estimator: TreeEnsembleEstimator) -> int:
+    """Compute exact C/C++17 Flash/ROM bytes matching FlattenedForest.rom_bytes."""
+    raw: Any = estimator
+    trees: list[Any] = list(raw.estimators_) if hasattr(raw, "estimators_") else [raw]
+    n_classes = len(raw.classes_)
+    total_nodes = sum(int(t.tree_.node_count) for t in trees)
+    total_leaves = sum(int((t.tree_.children_left == -1).sum()) for t in trees)
+    return (
+        total_nodes * PLC_NODE_BYTES
+        + total_leaves * n_classes * PLC_FLOAT_BYTES
+        + len(trees) * PLC_ROOT_INDEX_BYTES
+        + n_classes * 4
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -263,7 +280,7 @@ def train_batch_model(
 
     class_ids = tuple(int(c) for c in estimator.classes_)
     total_nodes = count_estimator_nodes(estimator)
-    flash_kb = float(total_nodes * BYTES_PER_PLC_TREE_NODE) / 1024.0
+    flash_kb = float(estimate_plc_rom_bytes(estimator)) / 1024.0
 
     raw_importances = np.asarray(estimator.feature_importances_, dtype=np.float64)
     importance_pairs = sorted(

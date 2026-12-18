@@ -29,6 +29,7 @@ def test_ci_workflow_enforces_all_quality_and_plc_gates() -> None:
         "tomato-grading train",
         "tomato-grading export-plc --verify-compile",
         "pytest -v",
+        "pio run -d firmware/esp32_plc_demo",
     ):
         assert required in text
 
@@ -45,13 +46,21 @@ def test_esp32_demo_consumes_plc_directly_without_duplication() -> None:
     assert any(part["id"] == "esp" for part in diagram["parts"])
 
     ini_text = (demo_dir / "platformio.ini").read_text(encoding="utf-8")
-    assert "-I../../plc/include" in ini_text
-    assert "<../../plc/src/tomato_plc.c>" in ini_text
-    assert "<../../plc/src/tomato_model_weights.c>" in ini_text
+    assert "plc/include" in ini_text
+    assert "<../../../plc/src/tomato_plc.c>" in ini_text
+    assert "<../../../plc/src/tomato_model_weights.c>" in ini_text
 
     main_cpp = (demo_dir / "src" / "main.cpp").read_text(encoding="utf-8")
     assert '#include "tomato_plc.hpp"' in main_cpp
     assert "tomato_plc::SortingFunctionBlock" in main_cpp
+
+    plc_headers_text = (
+        (REPO_ROOT / "plc" / "include" / "tomato_plc.h").read_text(encoding="utf-8")
+        + "\n"
+        + (REPO_ROOT / "plc" / "include" / "tomato_model_weights.h").read_text(encoding="utf-8")
+    )
+    for token in sorted(set(re.findall(r"\bTG_[A-Z0-9_]+\b", main_cpp))):
+        assert token in plc_headers_text, f"Undefined PLC symbol {token!r} in main.cpp"
 
     # Zero duplicated headers or generated weight files inside firmware/
     forbidden = (
@@ -70,10 +79,12 @@ def test_readme_relative_links_and_images_exist_on_disk() -> None:
     assert readme_path.exists()
     content = readme_path.read_text(encoding="utf-8")
 
-    # Verify key documentation badges and relative Markdown targets resolve cleanly
+    # Verify key documentation badges and relative Markdown links / HTML img tags resolve cleanly
     links = re.findall(r"!?\[[^\]]*\]\(([^)]+)\)", content)
-    assert len(links) >= 8
-    for target in links:
+    img_srcs = re.findall(r'<img[^>]+src="([^"]+)"', content)
+    targets = links + img_srcs
+    assert len(targets) >= 12
+    for target in targets:
         clean = target.split("#", 1)[0].strip()
         if not clean or clean.startswith(("http://", "https://")):
             continue
@@ -84,6 +95,8 @@ def test_readme_relative_links_and_images_exist_on_disk() -> None:
 def test_docs_have_no_legacy_v1_or_v2_framing() -> None:
     doc_paths = [
         REPO_ROOT / "README.md",
+        REPO_ROOT / "CHANGELOG.md",
+        REPO_ROOT / "CONTRIBUTING.md",
         REPO_ROOT / "firmware" / "README.md",
         *sorted((REPO_ROOT / "docs" / "reports").glob("*.md")),
     ]

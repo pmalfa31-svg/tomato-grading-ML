@@ -38,7 +38,7 @@
       ],
       "n_samples": 268,
       "total_tree_nodes": 3251,
-      "estimated_flash_kb": 50.797,
+      "estimated_flash_kb": 57.576,
       "feature_importances": {
         "hue_mean": 0.129382,
         "peak_hue": 0.114907,
@@ -59,7 +59,7 @@
         "rg_ndvi_std": 0.017989,
         "ir1_ir2_ratio": 0.015836
       },
-      "trained_at_utc": "2026-12-18T14:53:39+00:00",
+      "trained_at_utc": "2026-12-18T17:14:35+00:00",
       "artifact_file": "model_standard.joblib"
     },
     "cherry": {
@@ -97,7 +97,7 @@
       ],
       "n_samples": 23,
       "total_tree_nodes": 427,
-      "estimated_flash_kb": 6.672,
+      "estimated_flash_kb": 6.123,
       "feature_importances": {
         "peak_hue": 0.161165,
         "nir_vis_ndvi_mean": 0.096663,
@@ -118,7 +118,7 @@
         "rg_ndvi_std": 0.004916,
         "valid_slice_ratio": 0.0
       },
-      "trained_at_utc": "2026-12-18T14:53:39+00:00",
+      "trained_at_utc": "2026-12-18T17:14:35+00:00",
       "artifact_file": "model_cherry.joblib"
     }
   },
@@ -200,7 +200,7 @@
         "export_long_shelf_life": 88.433
       },
       "total_tree_nodes": 3251,
-      "estimated_flash_kb": 50.797
+      "estimated_flash_kb": 57.576
     },
     "cherry_cv": {
       "batch_mode": "cherry",
@@ -256,7 +256,7 @@
         "cherry_gourmet_trio": 100.0
       },
       "total_tree_nodes": 427,
-      "estimated_flash_kb": 6.672
+      "estimated_flash_kb": 6.123
     },
     "cross_campaign_domain_shift": {
       "feature_set_name": "invariant_spectral",

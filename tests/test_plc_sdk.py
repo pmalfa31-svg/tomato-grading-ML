@@ -7,10 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from tomato_grading.codegen import export_plc_models
+from tomato_grading.codegen import export_plc_models, flatten_estimator_preorder
 from tomato_grading.dataset import build_feature_dataset
 from tomato_grading.domain import BatchMode
-from tomato_grading.modeling import TrainedBatchModel, load_trained_model, train_batch_model
+from tomato_grading.modeling import (
+    TrainedBatchModel,
+    estimate_plc_rom_bytes,
+    load_trained_model,
+    train_batch_model,
+)
 from tomato_grading.plc_bridge import (
     NativePlcRuntime,
     compile_and_run_cpp17_wrapper_smoke_test,
@@ -233,3 +238,14 @@ def test_multilane_interleaving_and_live_recipe_hot_swap_in_native_plc(
         assert tel["valid_fruits"] == 4
         assert tel["kept_count"] == 2
         assert tel["ejected_count"] == 2
+
+
+def test_estimate_plc_rom_bytes_matches_flattened_forest_exactly(
+    plc_dir_and_models: tuple[Path, dict[BatchMode, TrainedBatchModel]],
+) -> None:
+    _, models = plc_dir_and_models
+    for model in (models[BatchMode.STANDARD], models[BatchMode.CHERRY]):
+        flat = flatten_estimator_preorder(model)
+        est_bytes = estimate_plc_rom_bytes(model.estimator)
+        assert est_bytes == flat.rom_bytes
+        assert model.estimated_flash_kb == pytest.approx(float(flat.rom_bytes) / 1024.0)

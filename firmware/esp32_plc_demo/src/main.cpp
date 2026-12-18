@@ -215,7 +215,11 @@ void setup() {
     Serial.printf("sizeof(tg_tree_node_t)  = %lu B\n", static_cast<unsigned long>(tg_sizeof_tree_node()));
     Serial.printf("sizeof(tg_lane_state_t) = %lu B\n", static_cast<unsigned long>(tg_sizeof_lane_state()));
     Serial.printf("sizeof(tg_engine_t)     = %lu B (32 lanes, 0 heap)\n", static_cast<unsigned long>(tg_sizeof_engine()));
-    Serial.printf("Standard ROM nodes      = %u | Cherry ROM nodes = %u\n", TG_STANDARD_NUM_NODES, TG_CHERRY_NUM_NODES);
+    Serial.printf(
+        "Standard nodes = %lu | Cherry nodes = %lu\n",
+        static_cast<unsigned long>(TG_MODEL_STANDARD.total_nodes),
+        static_cast<unsigned long>(TG_MODEL_CHERRY.total_nodes)
+    );
 
     // 1000x forest inference benchmark
     float sample_features[TG_NUM_MODEL_FEATURES] = {

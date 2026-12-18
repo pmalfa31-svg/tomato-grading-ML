@@ -13,12 +13,12 @@ from sklearn.model_selection import StratifiedKFold
 from tomato_grading.domain import GRADE_BY_ID, BatchMode, compute_ripeness_pct, grade_ids_for_batch
 from tomato_grading.features import FEATURE_SETS, get_feature_columns
 from tomato_grading.modeling import (
-    BYTES_PER_PLC_TREE_NODE,
     CANDIDATE_MODELS,
     DEFAULT_FEATURE_SET,
     DEFAULT_MODEL_KEY,
     build_estimator,
     count_estimator_nodes,
+    estimate_plc_rom_bytes,
     get_model_spec,
 )
 from tomato_grading.recipes import BUYER_PRESETS, evaluate_sorting_decision
@@ -191,7 +191,7 @@ def evaluate_batch_cv(
     full_est = build_estimator(spec, random_state=random_state)
     full_est.fit(x_arr, y_arr)
     total_nodes = count_estimator_nodes(full_est)
-    flash_kb = float(total_nodes * BYTES_PER_PLC_TREE_NODE) / 1024.0
+    flash_kb = float(estimate_plc_rom_bytes(full_est)) / 1024.0
 
     return BatchCVMetrics(
         batch_mode=batch_mode,

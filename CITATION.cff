@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or dataset in your research or industrial deployments, please cite it as below."
+title: "Tomato Grading ML"
+type: software
+authors:
+  - family-names: Malfatto
+    given-names: Pietro
+version: "1.0.0"
+date-released: "2026-12-18"
+license: MIT
+repository-code: "https://github.com/pmalfa31-svg/Tomato-Grading-ML"
+keywords:
+  - optical-sorting
+  - machine-learning
+  - plc
+  - embedded-c
+  - cpp17
+  - agriculture
+  - spectral-analysis
+  - esp32

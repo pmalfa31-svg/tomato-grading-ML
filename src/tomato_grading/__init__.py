@@ -47,14 +47,15 @@ from tomato_grading.features import (
 )
 from tomato_grading.hmi import GRADE_SWATCH_HEX, HmiPlcController, create_hmi_app
 from tomato_grading.modeling import (
-    BYTES_PER_PLC_TREE_NODE,
     CANDIDATE_MODELS,
     DEFAULT_FEATURE_SET,
     DEFAULT_MODEL_KEY,
+    PLC_NODE_BYTES,
     ModelSpec,
     TrainedBatchModel,
     build_estimator,
     count_estimator_nodes,
+    estimate_plc_rom_bytes,
     get_model_spec,
     load_trained_model,
     save_model_bundle,
@@ -105,7 +106,6 @@ __version__ = "1.0.0"
 __all__ = [
     "ALL_FEATURE_COLUMNS",
     "BUYER_PRESETS",
-    "BYTES_PER_PLC_TREE_NODE",
     "CANDIDATE_MODELS",
     "DEFAULT_FEATURE_SET",
     "DEFAULT_MODEL_KEY",
@@ -119,6 +119,7 @@ __all__ = [
     "GRADE_SWATCH_HEX",
     "INVARIANT_SPECTRAL_FEATURES",
     "METADATA_COLUMNS",
+    "PLC_NODE_BYTES",
     "RAW_ADC_BASELINE_FEATURES",
     "AblationBenchmarkReport",
     "AblationEntry",
@@ -164,6 +165,7 @@ __all__ = [
     "create_hmi_app",
     "describe_ripeness_color",
     "encoder_delta_u16",
+    "estimate_plc_rom_bytes",
     "evaluate_batch_cv",
     "evaluate_cross_campaign_domain_shift",
     "evaluate_sorting_decision",

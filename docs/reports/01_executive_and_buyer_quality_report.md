@@ -8,7 +8,7 @@ The **Tomato Grading ML** platform delivers an industrial **multi-lane PLC & tou
 - **Two Operational Modes**:
   - **Standard Tomatoes (`268` samples)**: Continuous **0%–100% ripeness index** mapped directly to fruit color, achieving **98.88%** ordinal accuracy within ±1 ripeness stage (`QWK = 0.953`, Ripeness MAE **8.38%**) and **95.15%** sorting agreement at the common **70% Retail Ready** cutoff.
   - **Cherry Cultivars (`23` samples)**: Pure **cultivar color selection** (**Yellow**, **Red**, **Dark Green Specialty**) with **100.00%** cross-validated separation across all 5 cherry presets (treating *Dark Green* as an independent gourmet cultivar, not unripe).
-- **Industrial PLC Readiness**: Compiles natively to zero-dependency C99/C++17 with **63.70 KB** Flash weights and **0.39 µs** (Standard) / **0.33 µs** (Cherry) inference latency.
+- **Industrial PLC Readiness**: Compiles natively to zero-dependency C99/C++17 with **63.70 KB** Flash weights and **0.77 µs** (Standard) / **0.41 µs** (Cherry) inference latency.
 
 ---
 

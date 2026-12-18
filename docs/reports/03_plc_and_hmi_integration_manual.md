@@ -20,8 +20,8 @@ The PLC runtime is implemented as a **zero-heap, reentrant C99 / C++17 library**
 | Standard Model Weights ROM | **57.58 KB** | 3251 nodes, 1643 leaves |
 | Cherry Model Weights ROM | **6.12 KB** | 427 nodes, 231 leaves |
 | Total Flash Weight Tables | **63.70 KB** | Stored in `const` Flash/RODATA |
-| Standard Inference Latency (x64 native) | **0.39 µs** | Measured over 10,000 runs via `tg_run_batch_benchmark` |
-| Cherry Inference Latency (x64 native) | **0.33 µs** | Measured over 10,000 runs via `tg_run_batch_benchmark` |
+| Standard Inference Latency (x64 native) | **0.77 µs** | Measured over 10,000 runs via `tg_run_batch_benchmark` |
+| Cherry Inference Latency (x64 native) | **0.41 µs** | Measured over 10,000 runs via `tg_run_batch_benchmark` |
 
 ---
 

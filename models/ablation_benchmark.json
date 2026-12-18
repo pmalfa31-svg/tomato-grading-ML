@@ -3,7 +3,7 @@
     {
       "feature_set_name": "raw_adc_baseline",
       "model_key": "dt_d6",
-      "combined_flash_kb": 1.125,
+      "combined_flash_kb": 1.289,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "raw_adc_baseline",
@@ -81,7 +81,7 @@
           "export_long_shelf_life": 80.597
         },
         "total_tree_nodes": 65,
-        "estimated_flash_kb": 1.016
+        "estimated_flash_kb": 1.174
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -137,7 +137,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 7,
-        "estimated_flash_kb": 0.109
+        "estimated_flash_kb": 0.115
       },
       "cross_campaign": {
         "feature_set_name": "raw_adc_baseline",
@@ -156,7 +156,7 @@
     {
       "feature_set_name": "raw_adc_baseline",
       "model_key": "rf_35_d6",
-      "combined_flash_kb": 33.125,
+      "combined_flash_kb": 37.188,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "raw_adc_baseline",
@@ -234,7 +234,7 @@
           "export_long_shelf_life": 85.448
         },
         "total_tree_nodes": 1917,
-        "estimated_flash_kb": 29.953
+        "estimated_flash_kb": 34.127
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -290,7 +290,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 203,
-        "estimated_flash_kb": 3.172
+        "estimated_flash_kb": 3.061
       },
       "cross_campaign": {
         "feature_set_name": "raw_adc_baseline",
@@ -309,7 +309,7 @@
     {
       "feature_set_name": "raw_adc_baseline",
       "model_key": "rf_50_d7_leaf2",
-      "combined_flash_kb": 50.75,
+      "combined_flash_kb": 56.953,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "raw_adc_baseline",
@@ -387,7 +387,7 @@
           "export_long_shelf_life": 83.582
         },
         "total_tree_nodes": 2954,
-        "estimated_flash_kb": 46.156
+        "estimated_flash_kb": 52.531
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -443,7 +443,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 294,
-        "estimated_flash_kb": 4.594
+        "estimated_flash_kb": 4.422
       },
       "cross_campaign": {
         "feature_set_name": "raw_adc_baseline",
@@ -462,7 +462,7 @@
     {
       "feature_set_name": "raw_adc_baseline",
       "model_key": "et_35_d7",
-      "combined_flash_kb": 57.438,
+      "combined_flash_kb": 63.438,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "raw_adc_baseline",
@@ -540,7 +540,7 @@
           "export_long_shelf_life": 85.448
         },
         "total_tree_nodes": 3191,
-        "estimated_flash_kb": 49.859
+        "estimated_flash_kb": 56.521
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -596,7 +596,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 485,
-        "estimated_flash_kb": 7.578
+        "estimated_flash_kb": 6.916
       },
       "cross_campaign": {
         "feature_set_name": "raw_adc_baseline",
@@ -615,7 +615,7 @@
     {
       "feature_set_name": "raw_adc_baseline",
       "model_key": "et_50_d7",
-      "combined_flash_kb": 81.281,
+      "combined_flash_kb": 89.582,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "raw_adc_baseline",
@@ -693,7 +693,7 @@
           "export_long_shelf_life": 86.194
         },
         "total_tree_nodes": 4468,
-        "estimated_flash_kb": 69.812
+        "estimated_flash_kb": 79.145
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -749,7 +749,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 734,
-        "estimated_flash_kb": 11.469
+        "estimated_flash_kb": 10.438
       },
       "cross_campaign": {
         "feature_set_name": "raw_adc_baseline",
@@ -768,7 +768,7 @@
     {
       "feature_set_name": "invariant_spectral",
       "model_key": "dt_d6",
-      "combined_flash_kb": 1.0,
+      "combined_flash_kb": 1.148,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "invariant_spectral",
@@ -846,7 +846,7 @@
           "export_long_shelf_life": 82.836
         },
         "total_tree_nodes": 57,
-        "estimated_flash_kb": 0.891
+        "estimated_flash_kb": 1.033
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -902,7 +902,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 7,
-        "estimated_flash_kb": 0.109
+        "estimated_flash_kb": 0.115
       },
       "cross_campaign": {
         "feature_set_name": "invariant_spectral",
@@ -921,7 +921,7 @@
     {
       "feature_set_name": "invariant_spectral",
       "model_key": "rf_35_d6",
-      "combined_flash_kb": 33.938,
+      "combined_flash_kb": 38.188,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "invariant_spectral",
@@ -999,7 +999,7 @@
           "export_long_shelf_life": 85.448
         },
         "total_tree_nodes": 1991,
-        "estimated_flash_kb": 31.109
+        "estimated_flash_kb": 35.428
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -1055,7 +1055,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 181,
-        "estimated_flash_kb": 2.828
+        "estimated_flash_kb": 2.76
       },
       "cross_campaign": {
         "feature_set_name": "invariant_spectral",
@@ -1074,7 +1074,7 @@
     {
       "feature_set_name": "invariant_spectral",
       "model_key": "rf_50_d7_leaf2",
-      "combined_flash_kb": 48.25,
+      "combined_flash_kb": 54.289,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "invariant_spectral",
@@ -1152,7 +1152,7 @@
           "export_long_shelf_life": 87.313
         },
         "total_tree_nodes": 2832,
-        "estimated_flash_kb": 44.25
+        "estimated_flash_kb": 50.387
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -1208,7 +1208,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 256,
-        "estimated_flash_kb": 4.0
+        "estimated_flash_kb": 3.902
       },
       "cross_campaign": {
         "feature_set_name": "invariant_spectral",
@@ -1227,7 +1227,7 @@
     {
       "feature_set_name": "invariant_spectral",
       "model_key": "et_35_d7",
-      "combined_flash_kb": 57.469,
+      "combined_flash_kb": 63.699,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "invariant_spectral",
@@ -1305,7 +1305,7 @@
           "export_long_shelf_life": 88.433
         },
         "total_tree_nodes": 3251,
-        "estimated_flash_kb": 50.797
+        "estimated_flash_kb": 57.576
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -1361,7 +1361,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 427,
-        "estimated_flash_kb": 6.672
+        "estimated_flash_kb": 6.123
       },
       "cross_campaign": {
         "feature_set_name": "invariant_spectral",
@@ -1380,7 +1380,7 @@
     {
       "feature_set_name": "invariant_spectral",
       "model_key": "et_50_d7",
-      "combined_flash_kb": 82.875,
+      "combined_flash_kb": 91.93,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "invariant_spectral",
@@ -1458,7 +1458,7 @@
           "export_long_shelf_life": 86.94
         },
         "total_tree_nodes": 4712,
-        "estimated_flash_kb": 73.625
+        "estimated_flash_kb": 83.434
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -1514,7 +1514,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 592,
-        "estimated_flash_kb": 9.25
+        "estimated_flash_kb": 8.496
       },
       "cross_campaign": {
         "feature_set_name": "invariant_spectral",
@@ -1533,7 +1533,7 @@
     {
       "feature_set_name": "full_hybrid",
       "model_key": "dt_d6",
-      "combined_flash_kb": 1.0,
+      "combined_flash_kb": 1.148,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "full_hybrid",
@@ -1611,7 +1611,7 @@
           "export_long_shelf_life": 80.97
         },
         "total_tree_nodes": 57,
-        "estimated_flash_kb": 0.891
+        "estimated_flash_kb": 1.033
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -1667,7 +1667,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 7,
-        "estimated_flash_kb": 0.109
+        "estimated_flash_kb": 0.115
       },
       "cross_campaign": {
         "feature_set_name": "full_hybrid",
@@ -1686,7 +1686,7 @@
     {
       "feature_set_name": "full_hybrid",
       "model_key": "rf_35_d6",
-      "combined_flash_kb": 34.125,
+      "combined_flash_kb": 38.305,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "full_hybrid",
@@ -1764,7 +1764,7 @@
           "export_long_shelf_life": 84.701
         },
         "total_tree_nodes": 1979,
-        "estimated_flash_kb": 30.922
+        "estimated_flash_kb": 35.217
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -1820,7 +1820,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 205,
-        "estimated_flash_kb": 3.203
+        "estimated_flash_kb": 3.088
       },
       "cross_campaign": {
         "feature_set_name": "full_hybrid",
@@ -1839,7 +1839,7 @@
     {
       "feature_set_name": "full_hybrid",
       "model_key": "rf_50_d7_leaf2",
-      "combined_flash_kb": 49.031,
+      "combined_flash_kb": 55.043,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "full_hybrid",
@@ -1917,7 +1917,7 @@
           "export_long_shelf_life": 85.448
         },
         "total_tree_nodes": 2850,
-        "estimated_flash_kb": 44.531
+        "estimated_flash_kb": 50.703
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -1973,7 +1973,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 288,
-        "estimated_flash_kb": 4.5
+        "estimated_flash_kb": 4.34
       },
       "cross_campaign": {
         "feature_set_name": "full_hybrid",
@@ -1992,7 +1992,7 @@
     {
       "feature_set_name": "full_hybrid",
       "model_key": "et_35_d7",
-      "combined_flash_kb": 57.625,
+      "combined_flash_kb": 63.898,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "full_hybrid",
@@ -2070,7 +2070,7 @@
           "export_long_shelf_life": 86.194
         },
         "total_tree_nodes": 3267,
-        "estimated_flash_kb": 51.047
+        "estimated_flash_kb": 57.857
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -2126,7 +2126,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 421,
-        "estimated_flash_kb": 6.578
+        "estimated_flash_kb": 6.041
       },
       "cross_campaign": {
         "feature_set_name": "full_hybrid",
@@ -2145,7 +2145,7 @@
     {
       "feature_set_name": "full_hybrid",
       "model_key": "et_50_d7",
-      "combined_flash_kb": 83.625,
+      "combined_flash_kb": 92.602,
       "standard_cv": {
         "batch_mode": "standard",
         "feature_set_name": "full_hybrid",
@@ -2223,7 +2223,7 @@
           "export_long_shelf_life": 86.567
         },
         "total_tree_nodes": 4716,
-        "estimated_flash_kb": 73.688
+        "estimated_flash_kb": 83.504
       },
       "cherry_cv": {
         "batch_mode": "cherry",
@@ -2279,7 +2279,7 @@
           "cherry_gourmet_trio": 100.0
         },
         "total_tree_nodes": 636,
-        "estimated_flash_kb": 9.938
+        "estimated_flash_kb": 9.098
       },
       "cross_campaign": {
         "feature_set_name": "full_hybrid",

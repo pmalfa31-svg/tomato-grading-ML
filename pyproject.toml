@@ -20,6 +20,19 @@ keywords = [
     "agriculture",
     "spectral-analysis",
 ]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Manufacturing",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: C",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.1",
@@ -32,6 +45,12 @@ dependencies = [
     "jinja2>=3.1",
     "click>=8.1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/pmalfa31-svg/Tomato-Grading-ML"
+Repository = "https://github.com/pmalfa31-svg/Tomato-Grading-ML"
+Issues = "https://github.com/pmalfa31-svg/Tomato-Grading-ML/issues"
+Documentation = "https://github.com/pmalfa31-svg/Tomato-Grading-ML/tree/main/docs/reports"
 
 [project.optional-dependencies]
 dev = [
