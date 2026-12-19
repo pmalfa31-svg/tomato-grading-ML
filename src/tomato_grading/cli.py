@@ -17,6 +17,7 @@ from tomato_grading.evaluation import (
 )
 from tomato_grading.features import FEATURE_SETS
 from tomato_grading.hmi import HmiPlcController, create_hmi_app
+from tomato_grading.iec61131 import export_iec61131_structured_text
 from tomato_grading.modeling import (
     CANDIDATE_MODELS,
     DEFAULT_FEATURE_SET,
@@ -33,6 +34,8 @@ from tomato_grading.plc_bridge import (
 from tomato_grading.recipes import BUYER_PRESETS, evaluate_sorting_decision, get_buyer_preset
 from tomato_grading.reporting import generate_technical_reports
 from tomato_grading.schema import resolve_repo_root, validate_raw_data_against_schema
+from tomato_grading.visuals import generate_hero_gif, generate_social_preview_png
+from tomato_grading.web_export import export_web_digital_twin_bundle
 
 
 @click.group(help="Industrial multi-spectral optical tomato grading CLI.")
@@ -503,3 +506,99 @@ def report_cmd(output_dir: Path | None, repo_root: Path | None) -> None:
     for p in artifacts.markdown_paths:
         click.echo(f"    - {p.name}")
     click.echo(f"  HTML dossier: {artifacts.html_bundle_path.name}")
+
+
+@main.command("export-iec61131")
+@click.option(
+    "--repo-root",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+    help="Repository root directory (auto-detected if omitted).",
+)
+@click.option(
+    "--model-dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=None,
+    help="Directory containing trained models (trains fresh models if absent).",
+)
+@click.option(
+    "--output-dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=None,
+    help="Target directory for TomatoSortingFB.st (defaults to plc/iec61131/).",
+)
+def export_iec61131_cmd(
+    repo_root: Path | None,
+    model_dir: Path | None,
+    output_dir: Path | None,
+) -> None:
+    """Transpile trained ensembles into IEC 61131-3 Structured Text (CODESYS / TwinCAT / SCL)."""
+    root = resolve_repo_root(repo_root)
+    src_models = model_dir if model_dir is not None else (root / "models")
+    target_dir = output_dir if output_dir is not None else (root / "plc" / "iec61131")
+
+    if (
+        (src_models / "model_standard.joblib").exists()
+        and (src_models / "model_cherry.joblib").exists()
+    ):
+        std_model = load_trained_model(BatchMode.STANDARD, src_models)
+        chr_model = load_trained_model(BatchMode.CHERRY, src_models)
+    else:
+        df, _ = build_feature_dataset(root)
+        std_model = train_batch_model(df, BatchMode.STANDARD)
+        chr_model = train_batch_model(df, BatchMode.CHERRY)
+
+    summary = export_iec61131_structured_text(std_model, chr_model, target_dir)
+    click.echo(
+        f"IEC 61131-3 Structured Text POU exported:\n"
+        f"  File:     {summary.st_path}\n"
+        f"  STANDARD: {summary.standard_nodes} nodes, {summary.standard_leaves} leaves\n"
+        f"  CHERRY:   {summary.cherry_nodes} nodes, {summary.cherry_leaves} leaves\n"
+        f"  Lines:    {summary.total_lines} ({summary.size_kb:.2f} KB)"
+    )
+
+
+@main.command("export-web")
+@click.option(
+    "--repo-root",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+    help="Repository root directory (auto-detected if omitted).",
+)
+@click.option(
+    "--output",
+    type=click.Path(dir_okay=False, path_type=Path),
+    default=None,
+    help="Output JS bundle path (defaults to docs/demo/plc_data.js).",
+)
+def export_web_cmd(repo_root: Path | None, output: Path | None) -> None:
+    """Export client-side PLC Digital Twin bundle (preorder FP32 forests & raw transits)."""
+    bundle_path = export_web_digital_twin_bundle(repo_root=repo_root, output_path=output)
+    size_kb = bundle_path.stat().st_size / 1024.0
+    click.echo(f"Web Digital Twin bundle exported: {bundle_path} ({size_kb:.2f} KB)")
+
+
+@main.command("generate-visuals")
+@click.option(
+    "--repo-root",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+    help="Repository root directory (auto-detected if omitted).",
+)
+@click.option(
+    "--output-dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=None,
+    help="Target directory for hero GIF and social preview PNG (defaults to docs/assets/).",
+)
+def generate_visuals_cmd(repo_root: Path | None, output_dir: Path | None) -> None:
+    """Render deterministic animated hero conveyor GIF and 1280x640 social preview PNG."""
+    root = resolve_repo_root(repo_root)
+    target_dir = output_dir if output_dir is not None else (root / "docs" / "assets")
+    gif_path = generate_hero_gif(target_dir / "hero_optical_sorter.gif")
+    png_path = generate_social_preview_png(target_dir / "social_preview_1280x640.png")
+    click.echo(
+        f"Visual assets generated:\n"
+        f"  Hero GIF:       {gif_path} ({gif_path.stat().st_size / 1024.0:.1f} KB)\n"
+        f"  Social Preview: {png_path} ({png_path.stat().st_size / 1024.0:.1f} KB)"
+    )

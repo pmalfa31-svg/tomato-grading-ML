@@ -1,14 +1,26 @@
 # Tomato Grading ML — Industrial Optical Sorting & PLC SDK
 
-[![Industrial CI & PLC SDK Verification](https://github.com/pmalfa31-svg/Tomato-Grading-ML/actions/workflows/tests.yml/badge.svg)](https://github.com/pmalfa31-svg/Tomato-Grading-ML/actions/workflows/tests.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
-[![PLC Runtime C99 / C++17](https://img.shields.io/badge/PLC%20Runtime-ISO%20C99%20%2F%20C%2B%2B17-00599C.svg)](plc/include/tomato_plc.hpp)
+[![Industrial CI & PLC SDK Verification](https://github.com/pmalfa31-svg/tomato-grading-ML/actions/workflows/tests.yml/badge.svg)](https://github.com/pmalfa31-svg/tomato-grading-ML/actions/workflows/tests.yml)
+[![Live WebAssembly Digital Twin](https://img.shields.io/badge/Live%20Demo-WebAssembly%20Digital%20Twin-0EA5E9.svg)](https://pmalfa31-svg.github.io/tomato-grading-ML/)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pmalfa31-svg/tomato-grading-ML/blob/main/notebooks/quickstart_ml_to_plc.ipynb)
+[![PLC Targets: C99 / C++17 / IEC 61131-3 ST](https://img.shields.io/badge/PLC%20Targets-C99%20%7C%20C%2B%2B17%20%7C%20IEC%2061131--3%20ST-00599C.svg)](plc/include/tomato_plc.hpp)
 [![Zero Heap Allocation](https://img.shields.io/badge/Heap%20Allocation-0%20Bytes-16A34A.svg)](plc/include/tomato_plc.h)
-[![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-261230.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Typed: mypy strict](https://img.shields.io/badge/Typed-mypy%20strict-1E40AF.svg)](pyproject.toml)
 
-Industrial multi-spectral optical tomato sorting platform combining an **illumination-invariant Python ML pipeline**, a **zero-heap reentrant C99 / C++17 PLC runtime (`plc/`)**, a **rugged offline touchscreen SCADA/HMI** for field operators (`tomato-grading hmi`), **stakeholder technical dossiers** (`tomato-grading report`), and a **reproducible ESP32 / Wokwi hardware demo** (`firmware/esp32_plc_demo/`).
+Industrial multi-spectral optical tomato sorting platform combining an **illumination-invariant Python ML pipeline**, **zero-heap C99 / C++17 (`plc/`) and IEC 61131-3 Structured Text (`plc/iec61131/`) PLC runtimes**, an **interactive WebAssembly conveyor Digital Twin** (`docs/demo/`), a **rugged air-gapped touchscreen SCADA/HMI** (`tomato-grading hmi`), **stakeholder technical dossiers** (`tomato-grading report`), and a **reproducible ESP32 / Wokwi hardware demo** (`firmware/esp32_plc_demo/`).
+
+<p align="center">
+  <img src="docs/assets/hero_optical_sorter.gif" alt="Live Multi-Lane Optical Tomato Sorter & Touchscreen HMI" width="900" />
+</p>
+
+### Try It in 10 Seconds
+
+| Mode | How to Launch | What Runs |
+| :--- | :--- | :--- |
+| **Browser Digital Twin** | [**Launch Live Simulator**](https://pmalfa31-svg.github.io/tomato-grading-ML/) or open [`docs/demo/index.html`](docs/demo/index.html) | 3-lane animated optical conveyor, 6-band VIS/NIR oscilloscope, pneumatic air-jet valves & real C99 WebAssembly (`tomato_plc.wasm`) |
+| **Google Colab** | [**Open Quickstart Notebook**](https://colab.research.google.com/github/pmalfa31-svg/tomato-grading-ML/blob/main/notebooks/quickstart_ml_to_plc.ipynb) ([`notebooks/quickstart_ml_to_plc.ipynb`](notebooks/quickstart_ml_to_plc.ipynb)) | Train invariant `ExtraTrees`, audit Day 1 → Day 2 shift, simulate buyer cutoffs & export C99 + IEC 61131-3 code |
+| **Docker Field HMI** | `docker build -t tomato-grading . && docker run -p 8000:8000 tomato-grading` | Compiles native C99 PLC shared library inside container and serves Touchscreen HMI at `http://127.0.0.1:8000` |
 
 ---
 
@@ -59,7 +71,7 @@ flowchart LR
     Sensor["17-Col Optical Line-Scan Bar<br/>(6 VIS/NIR + HSI + 16-bit Encoder)"] --> Stream["O(1) Multi-Lane Welford Aggregator<br/>(368 B/lane | Belt Filter | Peak IR2)"]
     Stream --> Features["18 Illumination-Invariant Spectral Features (FP32)<br/>(Chromaticity | RG/NIR NDVI | Peak Sig)"]
     Features --> Forest["8-Byte Preorder ExtraTrees Forest<br/>(35 Trees | Depth <= 7 | 63.70 KB ROM)"]
-    Forest --> Recipe["Dynamic Buyer Recipe Engine<br/>(Std Ripeness Window | Cherry Mask | Size Guard)"]
+    Forest --> Recipe["Dynamic Buyer Recipe Engine<br/>(C99/C++17 | IEC 61131-3 ST | WASM)"]
     Recipe --> Valve["Encoder-Synced Pneumatic Ejector<br/>(NOZZLE_ID + ENC_EJECT_TRIGGER)"]
     HMI["Field Touchscreen SCADA HMI<br/>(1-Tap Presets + Live Yield Preview)"] -->|"Native ctypes / PLC Register"| Recipe
 ```
@@ -110,9 +122,9 @@ Between Day 1 and Day 2, raw reflected ADC amplitude (`red_mean`, `ir1_mean`) dr
 
 ---
 
-## 4. Deterministic C99 / C++17 PLC Runtime SDK (`plc/`)
+## 4. Deterministic PLC Runtimes: ISO C99 / C++17 & IEC 61131-3 Structured Text (`plc/`)
 
-The PLC runtime is engineered as a deterministic, reentrant **ISO C99 & C++17 Function Block SDK** with **zero dynamic memory allocation (`malloc`/`free`)**, **`-fno-exceptions -fno-rtti` compatibility**, and **zero warnings** under MSVC (`/W4 /WX`), GCC (`-Wall -Wextra -Werror`), and Clang.
+Trained `np.float32` ensembles transpile directly into both a **zero-heap ISO C99 & C++17 Function Block SDK** (`plc/include/`, `plc/src/`) and a **zero-pointer IEC 61131-3 Structured Text POU** ([`plc/iec61131/TomatoSortingFB.st`](plc/iec61131/TomatoSortingFB.st)) for **CODESYS v3.5, Beckhoff TwinCAT 3, and Siemens TIA Portal (SCL)**, plus an **Emscripten WebAssembly module** ([`plc/wasm/build_wasm.sh`](plc/wasm/build_wasm.sh)).
 
 | Metric | Measured Value | Engineering Guarantee |
 | :--- | :---: | :--- |
@@ -154,6 +166,10 @@ void on_optical_slice_irq(const tg_sensor_slice_t& slice) {
 }
 ```
 
+### IEC 61131-3 Structured Text Integration ([`plc/iec61131/README.md`](plc/iec61131/README.md))
+
+[`plc/iec61131/TomatoSortingFB.st`](plc/iec61131/TomatoSortingFB.st) packs all 35 Standard and 35 Cherry trees into flat `VAR CONSTANT` preorder arrays (`STD_NODE_THRESH`, `STD_NODE_FEAT`, `STD_NODE_RIGHT_OR_LEAF`, `STD_LEAF_PROBS`) traversed with a depth-guarded loop (`depth_steps < 64`, zero pointers, bounded WCET) and verified for **100.00% parity** across all 291 campaign fruits.
+
 ---
 
 ## 5. Field Operator Touchscreen HMI (`tomato-grading hmi`)
@@ -192,6 +208,9 @@ tomato-grading build-dataset                      # Build 291-fruit feature matr
 tomato-grading train                              # Train FP32 Standard & Cherry champion ExtraTrees models
 tomato-grading benchmark                          # Run full 15-configuration ablation & Pareto benchmark
 tomato-grading export-plc --verify-compile        # Export C99/C++17 weights & compile-check DLL/.so + C++17 FB
+tomato-grading export-iec61131                    # Export IEC 61131-3 Structured Text POU (TomatoSortingFB.st)
+tomato-grading export-web                         # Export browser Digital Twin bundle (docs/demo/plc_data.js)
+tomato-grading generate-visuals                   # Render hero conveyor GIF & 1280x640 social preview PNG
 tomato-grading simulate-recipe --preset retail_ready_red_orange --min-ripeness 70
 tomato-grading hmi --host 127.0.0.1 --port 8000   # Launch offline field touchscreen HMI
 tomato-grading report                             # Generate Markdown reports, PNG charts & standalone HTML bundle
@@ -213,18 +232,26 @@ tomato-grading report                             # Generate Markdown reports, P
 
 ```text
 tomato-grading-ML/
-├── .github/workflows/tests.yml      # Multi-stage Linux CI: ruff, mypy --strict, C99/C++17 compile, pytest
+├── .github/workflows/               # Linux CI (tests.yml) + Emscripten WebAssembly Pages deploy (pages.yml)
+├── Dockerfile                       # 1-command containerized native C PLC + Field Touchscreen HMI
 ├── data/
 │   ├── raw/                         # 10 raw campaign telemetry CSVs (2,647 slices, 2 days)
-│   ├── photos/                      # Reference ripeness stage photos (Stages 01–05)
+│   ├── photos/                      # Reference ripeness stage photos (01_green..05_full_red)
 │   ├── schema/                      # 17-column sensor JSON schema & campaign manifests
 │   └── processed/                   # Clean 291-fruit feature matrix & summary JSON
-├── docs/reports/                    # Stakeholder Markdown dossiers, 6 high-DPI charts & HTML bundle
+├── docs/
+│   ├── assets/                      # Animated hero conveyor GIF & 1280x640 social preview banner
+│   ├── demo/                        # Interactive client-side / WebAssembly Optical Conveyor Digital Twin
+│   └── reports/                     # Stakeholder Markdown dossiers, 6 high-DPI charts & HTML bundle
 ├── firmware/esp32_plc_demo/         # Reproducible PlatformIO + Wokwi ESP32 PLC hardware demo
 ├── models/                          # Tracked models_manifest.json & 15-config ablation_benchmark.json
-├── plc/                             # Zero-heap C99 / C++17 PLC SDK (tomato_plc.h/.hpp/.c + weights)
-├── src/tomato_grading/              # Modular Python package (streaming, modeling, codegen, HMI, reporting)
-└── tests/                           # Comprehensive pytest suite (parity, ASGI HMI, CI & release checks)
+├── notebooks/                       # 1-Click Google Colab interactive ML-to-PLC quickstart
+├── plc/
+│   ├── include/ & src/              # Zero-heap ISO C99 / C++17 PLC SDK (tomato_plc.h/.hpp/.c + weights)
+│   ├── iec61131/                    # IEC 61131-3 Structured Text POU (CODESYS / TwinCAT / Siemens SCL)
+│   └── wasm/                        # Emscripten C99 -> WebAssembly build script
+├── src/tomato_grading/              # Modular Python package (streaming, modeling, codegen, ST, HMI, reporting)
+└── tests/                           # Comprehensive pytest suite (C99, C++17, IEC 61131-3, WASM, HMI, release)
 ```
 
 ---

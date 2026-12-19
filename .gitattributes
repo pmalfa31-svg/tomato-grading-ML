@@ -1,5 +1,6 @@
 # Auto-detect text files and normalize line endings to LF in Git
 * text=auto eol=lf
+*.sh text eol=lf
 
 # Windows batch scripts keep CRLF
 *.bat text eol=crlf

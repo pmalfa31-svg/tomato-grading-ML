@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tomato Grading PLC — Interactive Optical Conveyor Digital Twin</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="scada-shell">
+    <!-- Top SCADA Telemetry & Mode Header -->
+    <header class="scada-header">
+      <div class="brand-cluster">
+        <div class="status-beacon" aria-hidden="true"></div>
+        <div>
+          <div class="eyebrow">INDUSTRIAL MULTI-SPECTRAL SORTING &bull; IEC-STYLE C99 PLC DIGITAL TWIN</div>
+          <h1>OPTICAL CONVEYOR DIGITAL TWIN</h1>
+        </div>
+      </div>
+
+      <div class="badge-cluster">
+        <span id="runtime-badge" class="runtime-badge runtime-fp32">
+          RUNTIME: DETERMINISTIC FP32 PLC ENGINE
+        </span>
+        <span id="rom-footprint-badge" class="hw-badge">
+          FLASH ROM: -- KB &bull; 8B PREORDER NODES
+        </span>
+        <a
+          id="btn-dossier"
+          class="dossier-link"
+          href="./report.html"
+          target="_blank"
+          rel="noopener"
+        >
+          Open Engineering Dossier &#8599;
+        </a>
+      </div>
+    </header>
+
+    <!-- Mode Switcher & Conveyor Transport Toolbar -->
+    <section class="toolbar-bar" aria-label="Batch Mode and Conveyor Transport">
+      <div class="mode-tabs" role="tablist" aria-label="Line Batch Mode">
+        <button
+          id="tab-mode-standard"
+          class="mode-tab active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+        >
+          <span class="tab-dot tab-dot-std"></span>
+          Standard Tomatoes (0%&ndash;100% Ripeness)
+        </button>
+        <button
+          id="tab-mode-cherry"
+          class="mode-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+        >
+          <span class="tab-dot tab-dot-chr"></span>
+          Cherry Cultivars (Color Matrix)
+        </button>
+      </div>
+
+      <div class="transport-controls">
+        <button id="btn-play-pause" class="scada-btn btn-accent" type="button">
+          &#9208; Pause
+        </button>
+        <button id="btn-step-fruit" class="scada-btn" type="button">
+          +1 Fruit
+        </button>
+
+        <div class="speed-group" role="group" aria-label="Conveyor Belt Speed">
+          <span class="speed-label">SPEED</span>
+          <button class="speed-btn" type="button" data-speed="0.5">0.5x</button>
+          <button class="speed-btn active" type="button" data-speed="1">1x</button>
+          <button class="speed-btn" type="button" data-speed="2">2x</button>
+          <button class="speed-btn" type="button" data-speed="4">4x</button>
+        </div>
+
+        <button id="btn-reset-belt" class="scada-btn btn-subtle" type="button">
+          &#8634; Reset Belt
+        </button>
+      </div>
+    </section>
+
+    <!-- Diagnostic Banner if plc_data.js has not been exported yet -->
+    <div id="bundle-missing-banner" class="diagnostic-banner hidden" role="alert">
+      <strong>PLC Bundle Not Found:</strong>
+      Generate <code>docs/demo/plc_data.js</code> locally by running:
+      <code>python -c "from tomato_grading.web_export import export_web_digital_twin_bundle; export_web_digital_twin_bundle()"</code>
+    </div>
+
+    <!-- Main SCADA Workspace Grid -->
+    <main class="workspace-grid">
+      <!-- Left Column: Buyer Sorting Recipe & PLC Register Controls -->
+      <aside class="panel recipe-column">
+        <div class="panel-head">
+          <div>
+            <h2>BUYER SORTING RECIPE</h2>
+            <p id="recipe-summary-pill" class="recipe-pill">KEEP &ge; 70% ripeness</p>
+          </div>
+          <span id="plc-mask-badge" class="mono-chip">MASK 0x1C</span>
+        </div>
+
+        <div class="section-caption">1-TAP BUYER PRESETS</div>
+        <div id="preset-buttons" class="preset-list"></div>
+
+        <!-- Standard Tomatoes Continuous Ripeness Sliders -->
+        <div id="standard-recipe-panel" class="recipe-mode-box">
+          <div class="section-caption">CONTINUOUS RIPENESS ACCEPTANCE WINDOW</div>
+
+          <div class="spectrum-track-box">
+            <div class="spectrum-gradient-bar">
+              <div id="spectrum-active-window" class="spectrum-active-window"></div>
+            </div>
+            <div class="spectrum-anchors">
+              <span><strong>0%</strong> Green</span>
+              <span><strong>25%</strong> Yellow-Green</span>
+              <span><strong>50%</strong> Orange-Yellow</span>
+              <span><strong>75%</strong> Red-Orange</span>
+              <span><strong>100%</strong> Full Red</span>
+            </div>
+          </div>
+
+          <div class="slider-control">
+            <div class="slider-row">
+              <label for="slider-min-pct">Min % (Keep &ge;)</label>
+              <output id="min-pct-label" for="slider-min-pct" class="slider-readout">
+                70% &bull; Red-Orange
+              </output>
+            </div>
+            <input
+              id="slider-min-pct"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="70"
+            />
+          </div>
+
+          <div class="slider-control">
+            <div class="slider-row">
+              <label for="slider-max-pct">Max % (Keep &le;)</label>
+              <output id="max-pct-label" for="slider-max-pct" class="slider-readout">
+                100% &bull; Full Red
+              </output>
+            </div>
+            <input
+              id="slider-max-pct"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="100"
+            />
+          </div>
+        </div>
+
+        <!-- Cherry Cultivars Color Matrix Cards -->
+        <div id="cherry-recipe-panel" class="recipe-mode-box hidden">
+          <div class="section-caption">
+            CHERRY CULTIVAR COLOR MATRIX (SELECT CULTIVARS TO KEEP)
+          </div>
+          <div id="cherry-cards-grid" class="cherry-cards-grid"></div>
+        </div>
+
+        <!-- Physical Size Anomaly Guard Toggle -->
+        <div class="guard-card">
+          <label class="toggle-row" for="toggle-size-guard">
+            <div>
+              <div class="guard-title">Size Anomaly Guard</div>
+              <div id="size-guard-desc" class="guard-sub">
+                Eject Standard transit_len &le; 12 encoder steps (cherry-sized intrusion)
+              </div>
+            </div>
+            <input id="toggle-size-guard" type="checkbox" checked />
+          </label>
+        </div>
+
+        <!-- Live PLC Memory & Register Block -->
+        <div class="plc-registers-card">
+          <div class="section-caption">ACTIVE C99 PLC STRUCT REGISTERS</div>
+          <div id="plc-register-grid" class="register-grid"></div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Multi-Lane Optical Sorter Canvas + Oscilloscope + 291-Fruit KPIs -->
+      <section class="stage-column">
+        <!-- Animated Multi-Lane Conveyor Stage -->
+        <div class="panel canvas-panel">
+          <div class="canvas-header">
+            <div class="stage-title-wrap">
+              <h2>3-LANE VIS/NIR + HSI OPTICAL SORTER &amp; PNEUMATIC EJECTOR BANK</h2>
+              <span id="active-campaign-tag" class="mono-chip">
+                STREAMING AUTHENTIC 17-COL FIELD SLICES
+              </span>
+            </div>
+            <div class="belt-counters">
+              <div class="mini-counter">
+                <span>SCANNED</span>
+                <strong id="belt-total">0</strong>
+              </div>
+              <div class="mini-counter counter-keep">
+                <span>ACCEPTED CRATE</span>
+                <strong id="belt-kept">0</strong>
+              </div>
+              <div class="mini-counter counter-eject">
+                <span>REJECT CHUTE</span>
+                <strong id="belt-ejected">0</strong>
+              </div>
+              <div class="mini-counter">
+                <span>LIVE YIELD</span>
+                <strong id="belt-yield">0.0%</strong>
+              </div>
+              <div class="mini-counter counter-warn">
+                <span>SIZE ANOMALY</span>
+                <strong id="belt-anomalies">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-frame">
+            <canvas
+              id="conveyor-canvas"
+              width="1080"
+              height="380"
+              aria-label="Animated 3-lane tomato optical conveyor sorter with laser line-scan bar and pneumatic ejector bank"
+            ></canvas>
+          </div>
+        </div>
+
+        <!-- Middle Row: Live 8-Band Spectral Oscilloscope + Latest PLC Decision Inspector -->
+        <div class="mid-telemetry-grid">
+          <div class="panel scope-panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>6-BAND VIS/NIR + HSI LINE-SCAN OSCILLOSCOPE</h3>
+                <p id="scope-slice-meta" class="sub-mono">
+                  Waiting for fruit rising edge across optical scan plane...
+                </p>
+              </div>
+              <span id="scope-gate-badge" class="gate-badge">GATE: IDLE</span>
+            </div>
+            <div id="oscilloscope-bars" class="oscilloscope-grid"></div>
+          </div>
+
+          <div class="panel inspector-panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>LAST PLC ACTUATOR COMMAND</h3>
+                <p id="inspector-sub" class="sub-mono">O(1) Welford -&gt; Preorder Forest</p>
+              </div>
+              <span id="inspector-action-badge" class="action-pill pill-idle">STANDBY</span>
+            </div>
+            <div id="inspector-body" class="inspector-body">
+              <div class="inspector-empty">
+                First fruit in transit toward 6-band optical scan bridge...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Instant 291-Fruit Campaign Yield & Optical Agreement KPIs -->
+        <div class="panel campaign-panel">
+          <div class="panel-head compact">
+            <div>
+              <h3>INSTANT 291-FRUIT CAMPAIGN YIELD &amp; OPTICAL AGREEMENT</h3>
+              <p class="sub-mono">
+                Real-time batch simulation across all 291 field-acquired fruits (268 Standard + 23 Cherry)
+              </p>
+            </div>
+            <span id="campaign-mode-scope" class="mono-chip">ACTIVE LOT: 268 STANDARD FRUITS</span>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <span class="kpi-label">EXPECTED BATCH YIELD</span>
+              <strong id="kpi-campaign-yield" class="kpi-val kpi-keep">--%</strong>
+              <span id="kpi-campaign-counts" class="kpi-sub">-- kept / -- ejected</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">BUYER SPEC AGREEMENT</span>
+              <strong id="kpi-spec-agreement" class="kpi-val kpi-accent">--%</strong>
+              <span id="kpi-spec-detail" class="kpi-sub">PLC vs ground-truth target</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">MODE CLASS ACCURACY</span>
+              <strong id="kpi-optical-accuracy" class="kpi-val">--%</strong>
+              <span id="kpi-accuracy-detail" class="kpi-sub">Exact grade match</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">291-FRUIT FLEET YIELD</span>
+              <strong id="kpi-fleet-yield" class="kpi-val">--%</strong>
+              <span id="kpi-fleet-detail" class="kpi-sub">Combined 291-fruit reference</span>
+            </div>
+          </div>
+
+          <div class="analytics-split">
+            <div class="grade-breakdown-box">
+              <div class="section-caption">PER-GRADE KEEP / EJECT DISTRIBUTION</div>
+              <div id="grade-breakdown-list" class="grade-breakdown-list"></div>
+            </div>
+
+            <div class="curve-box">
+              <div class="section-caption" id="curve-title">
+                CONTINUOUS RIPENESS THRESHOLD YIELD &amp; AGREEMENT CURVE (0%&ndash;100%)
+              </div>
+              <canvas
+                id="yield-curve-canvas"
+                width="480"
+                height="185"
+                aria-label="Batch yield and buyer specification agreement curve across ripeness thresholds"
+              ></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Conveyor Actuator Log -->
+        <div class="panel log-panel">
+          <div class="panel-head compact">
+            <h3>LIVE PNEUMATIC ACTUATOR TELEMETRY LOG</h3>
+            <span id="inference-timing-chip" class="mono-chip">INFERENCE: -- us</span>
+          </div>
+          <div class="table-scroll">
+            <table class="scada-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>LANE</th>
+                  <th>CAMPAIGN</th>
+                  <th>TRUE CULTIVAR / STAGE</th>
+                  <th>PLC PREDICTION</th>
+                  <th>RIPENESS / CONF</th>
+                  <th>SLICES / LEN</th>
+                  <th>ACTUATOR</th>
+                </tr>
+              </thead>
+              <tbody id="event-log-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./plc_data.js"></script>
+  <script src="./sim.js"></script>
+</body>
+</html>

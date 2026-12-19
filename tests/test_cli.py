@@ -110,3 +110,23 @@ def test_cli_report_generates_bundle_in_tmp_path(tmp_path: Path) -> None:
     assert (out_dir / "technical_report_bundle.html").exists()
     assert (out_dir / "01_executive_and_buyer_quality_report.md").exists()
     assert (out_dir / "assets" / "01_domain_shift_invariance.png").exists()
+
+
+def test_cli_export_iec61131_web_and_visuals_in_tmp_path(tmp_path: Path) -> None:
+    runner = CliRunner()
+
+    st_dir = tmp_path / "iec"
+    res_st = runner.invoke(main, ["export-iec61131", "--output-dir", str(st_dir)])
+    assert res_st.exit_code == 0
+    assert (st_dir / "TomatoSortingFB.st").exists()
+
+    web_js = tmp_path / "plc_data.js"
+    res_web = runner.invoke(main, ["export-web", "--output", str(web_js)])
+    assert res_web.exit_code == 0
+    assert web_js.exists()
+
+    vis_dir = tmp_path / "vis"
+    res_vis = runner.invoke(main, ["generate-visuals", "--output-dir", str(vis_dir)])
+    assert res_vis.exit_code == 0
+    assert (vis_dir / "hero_optical_sorter.gif").exists()
+    assert (vis_dir / "social_preview_1280x640.png").exists()

@@ -46,6 +46,13 @@ from tomato_grading.features import (
     get_feature_columns,
 )
 from tomato_grading.hmi import GRADE_SWATCH_HEX, HmiPlcController, create_hmi_app
+from tomato_grading.iec61131 import (
+    IecExportSummary,
+    StSimulatedDecision,
+    export_iec61131_structured_text,
+    parse_and_simulate_st_forest,
+    simulate_st_decision,
+)
 from tomato_grading.modeling import (
     CANDIDATE_MODELS,
     DEFAULT_FEATURE_SET,
@@ -100,6 +107,8 @@ from tomato_grading.streaming import (
     WelfordStats,
     encoder_delta_u16,
 )
+from tomato_grading.visuals import generate_hero_gif, generate_social_preview_png
+from tomato_grading.web_export import export_web_digital_twin_bundle
 
 __version__ = "1.0.0"
 
@@ -137,6 +146,7 @@ __all__ = [
     "FlattenedForest",
     "GradeSpec",
     "HmiPlcController",
+    "IecExportSummary",
     "LaneAccumulator",
     "ModelSpec",
     "MultiLaneStreamProcessor",
@@ -151,6 +161,7 @@ __all__ = [
     "SensorFrameSchema",
     "SortingDecision",
     "SortingRecipe",
+    "StSimulatedDecision",
     "TrainedBatchModel",
     "WelfordStats",
     "__version__",
@@ -169,10 +180,14 @@ __all__ = [
     "evaluate_batch_cv",
     "evaluate_cross_campaign_domain_shift",
     "evaluate_sorting_decision",
+    "export_iec61131_structured_text",
     "export_plc_models",
     "export_processed_dataset",
+    "export_web_digital_twin_bundle",
     "find_native_compiler",
     "flatten_estimator_preorder",
+    "generate_hero_gif",
+    "generate_social_preview_png",
     "generate_technical_reports",
     "get_buyer_preset",
     "get_feature_columns",
@@ -183,8 +198,10 @@ __all__ = [
     "load_campaigns_manifest",
     "load_sensor_schema",
     "load_trained_model",
+    "parse_and_simulate_st_forest",
     "run_ablation_benchmark",
     "save_model_bundle",
+    "simulate_st_decision",
     "stream_csv_file",
     "train_batch_model",
     "validate_raw_data_against_schema",

@@ -53,10 +53,12 @@ jobs:
       - name: Validate raw optical campaign telemetry schemas
         run: tomato-grading validate-schema
 
-      - name: Train FP32 models and verify strict C99 & C++17 PLC SDK compilation
+      - name: Train FP32 models and verify strict C99, C++17 & IEC 61131-3 PLC exports
         run: |
           tomato-grading train
           tomato-grading export-plc --verify-compile
+          tomato-grading export-iec61131
+          tomato-grading export-web
 
       - name: Execute full automated test suite
         run: pytest -v

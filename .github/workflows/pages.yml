@@ -1,0 +1,68 @@
+name: Deploy WebAssembly Optical Digital Twin to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy-pages:
+    name: Build C99 WebAssembly PLC Runtime & Deploy Digital Twin
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install tomato-grading package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Set up Emscripten C99-to-WebAssembly toolchain
+        uses: mymindstorm/setup-emscripten@v14
+
+      - name: Train FP32 optical sorting forests and export C99 PLC weight tables
+        run: |
+          tomato-grading train
+          tomato-grading export-plc
+
+      - name: Export Digital Twin preorder forest and field telemetry bundle
+        run: tomato-grading export-web
+
+      - name: Compile C99 PLC engine to WebAssembly
+        run: bash plc/wasm/build_wasm.sh
+
+      - name: Bundle engineering dossier HTML into demo directory
+        run: cp docs/reports/technical_report_bundle.html docs/demo/report.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Digital Twin Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/demo
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

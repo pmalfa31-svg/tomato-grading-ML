@@ -28,6 +28,8 @@ def test_ci_workflow_enforces_all_quality_and_plc_gates() -> None:
         "tomato-grading validate-schema",
         "tomato-grading train",
         "tomato-grading export-plc --verify-compile",
+        "tomato-grading export-iec61131",
+        "tomato-grading export-web",
         "pytest -v",
         "pio run -d firmware/esp32_plc_demo",
     ):
@@ -98,6 +100,7 @@ def test_docs_have_no_legacy_v1_or_v2_framing() -> None:
         REPO_ROOT / "CHANGELOG.md",
         REPO_ROOT / "CONTRIBUTING.md",
         REPO_ROOT / "firmware" / "README.md",
+        REPO_ROOT / "plc" / "iec61131" / "README.md",
         *sorted((REPO_ROOT / "docs" / "reports").glob("*.md")),
     ]
     forbidden_tokens = (
