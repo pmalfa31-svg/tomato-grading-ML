@@ -1,0 +1,18 @@
+index,name,min,max,description
+0,lane,0,31,Optical lane that produced the reading
+1,slice,1,512,Position of the reading within one lane transit (starts at 1)
+2,n_slices,1,512,Number of readings in the lane transit
+3,encoder,0,65535,Belt encoder count at acquisition (16 bit; wraps around)
+4,transit_length,1,250,Length of the lane transit in encoder counts
+5,eject_encoder,0,65535,Encoder count scheduled by the machine for ejection (0 = none)
+6,nozzle_code,0,15,Machine field; name inherited from the log and meaning not confirmed
+7,status,0,65535,Machine status field; meaning not confirmed
+8,ir1,0,16383,Near-infrared band 1 (ADC counts)
+9,ir2,0,16383,Near-infrared band 2 (ADC counts)
+10,green,0,16383,Green band (ADC counts)
+11,red,0,16383,Red band (ADC counts)
+12,blue,0,16383,Blue band (ADC counts)
+13,ir3,0,16383,Near-infrared band 3 (ADC counts)
+14,saturation,0,16383,Colour saturation computed by the sensor
+15,hue,0,3600,Hue computed by the sensor (tenths of a degree)
+16,invalid,0,4,Sensor validity flag: 0 = reading accepted; 4 = reading rejected

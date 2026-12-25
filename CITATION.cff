@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software or its data, please cite it as below."
+title: "Ripeness grading of tomatoes from multispectral line-scan readings"
+type: software
+authors:
+  - family-names: Malfatto
+    given-names: Pietro
+version: "2.0.0"
+date-released: "2026-12-25"
+license: MIT
+repository-code: "https://github.com/pmalfa31-svg/tomato-grading-ml"
+keywords:
+  - tomato
+  - ripeness
+  - multispectral
+  - optical sorting

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tomato sorter</title>
+<style>
+:root { color-scheme: light; --ink: #1d1f20; --line: #6d7275; --soft: #a9adaf;
+  --ground: #cfd1d2; --belt: #dfe1e2; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--ground); color: var(--ink);
+  font: 16px/1.35 "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums; display: flex; flex-direction: column; }
+header { min-height: 48px; padding: 8px 20px; background: #b9bcbe; border-bottom: 1px solid #8b8f92;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; }
+h1, h2 { font-size: 16px; font-weight: 600; margin: 0; }
+h1 { font-size: 17px; }
+#encoder { margin-left: auto; }
+#error { margin: 0; padding: 12px 20px; background: #fff; border-bottom: 2px solid var(--ink);
+  font-weight: 600; }
+.belt { border-bottom: 1px solid #8b8f92; overflow-x: auto; }
+.belt svg { display: block; width: 100%; min-width: 860px; max-width: 1500px; height: auto;
+  margin: 0 auto; }
+svg text { font-size: 15px; fill: var(--ink); }
+svg .value { font-size: 28px; font-weight: 600; }
+svg .strong { font-weight: 600; }
+main { flex: 1; display: grid; grid-template-columns: 420px minmax(0, 1fr); }
+section { padding: 16px 20px; }
+.fruit { border-right: 1px solid #8b8f92; display: flex; flex-direction: column; gap: 10px; }
+.pair { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.pair output { font-size: 24px; font-weight: 600; text-align: right; }
+.pair output.minor { font-size: 16px; font-weight: 400; }
+.scale { display: block; width: 100%; height: auto; }
+.scale text { font-size: 13px; }
+.buttons { display: flex; gap: 10px; margin-top: auto; padding-top: 12px; }
+button { font: inherit; font-weight: 500; color: var(--ink); border: 1px solid var(--line);
+  border-radius: 0; cursor: pointer; }
+.buttons button { flex: 1; min-height: 56px; background: #e6e8e9; font-size: 17px; }
+button:active { background: #fff; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th, td { padding: 5px 0; text-align: right; border-bottom: 1px solid var(--soft); }
+thead th { font-weight: 400; border-color: var(--line); }
+th:first-child { text-align: left; }
+tbody th { font-weight: 500; }
+td button { width: 150px; max-width: 100%; min-height: 46px; background: #bfc2c4; }
+td button[aria-pressed="true"] { background: #fff; border: 2px solid var(--ink); font-weight: 600; }
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .fruit { border-right: 0; border-bottom: 1px solid #8b8f92; }
+  section { padding: 16px; }
+  th, td { padding-left: 10px; }
+  th:first-child { padding-left: 0; }
+  thead th { vertical-align: bottom; }
+  td button { width: 84px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tomato sorter</h1>
+  <span id="status">Belt stopped</span>
+  <span>Simulation with recorded fruits</span>
+  <span id="encoder"></span>
+</header>
+<p id="error" role="alert" hidden></p>
+<div class="belt" tabindex="0" role="region" aria-label="Belt">
+<svg viewBox="0 0 1280 316" role="img"
+  aria-label="Belt from above, to scale along its length: sensor, valve and the two outlets">
+  <text x="40" y="38">Direction of the belt</text>
+  <path d="M186 33h50m-8-6 8 6-8 6" fill="none" stroke="#1d1f20" stroke-width="1.5"/>
+  <rect x="40" y="112" width="1080" height="90" fill="#dfe1e2" stroke="#6d7275" stroke-width="1.5"/>
+  <path id="chute" fill="#dfe1e2" stroke="#6d7275" stroke-width="1.5"/>
+  <g id="fruits"></g>
+  <g id="sensor">
+    <rect x="-14" y="98" width="28" height="118" fill="none" stroke="#1d1f20" stroke-width="1.5"/>
+    <line y1="104" y2="210" stroke="#1d1f20" stroke-dasharray="4 4"/>
+    <text y="88" text-anchor="middle" class="strong">Sensor</text>
+  </g>
+  <g id="valve">
+    <rect x="-16" y="92" width="32" height="20" stroke="#1d1f20" stroke-width="1.5"/>
+    <path fill="none" stroke="#1d1f20" stroke-width="1.5"/>
+    <text y="82" text-anchor="middle" class="strong"></text>
+  </g>
+  <path id="distance" fill="none" stroke="#6d7275"/>
+  <text id="distance-label" y="38" text-anchor="middle"></text>
+  <text x="1140" y="147">Kept</text><text x="1140" y="177" class="value" id="kept">0</text>
+  <text x="940" y="264">Ejected</text><text x="940" y="294" class="value" id="ejected">0</text>
+  <text x="1140" y="264">Missed</text><text x="1140" y="294" class="value" id="missed">0</text>
+</svg>
+</div>
+<main>
+  <section class="fruit">
+    <h2 id="number">Last fruit</h2>
+    <div class="pair"><span>Measured grade</span><output id="grade">–</output></div>
+    <div class="pair"><span>Redness index</span><output id="redness">–</output></div>
+    <svg class="scale" viewBox="0 0 380 48" role="img" aria-label="Redness index and grade limits">
+      <rect x=".5" y="12.5" width="379" height="14" fill="#dfe1e2" stroke="#6d7275"/>
+      <g id="limits"></g>
+      <path id="marker" d="M0 27l-7-20h14z" fill="#1d1f20" visibility="hidden"/>
+    </svg>
+    <div class="pair"><span>Action</span><output id="action">–</output></div>
+    <div class="pair"><span>Grade in the recording</span><output id="assigned" class="minor">–</output></div>
+    <div class="buttons">
+      <button id="run" type="button">Start belt</button>
+      <button id="reset" type="button">Reset counters</button>
+    </div>
+  </section>
+  <section>
+    <h2>Grades</h2>
+    <table>
+      <thead><tr><th scope="col">Grade</th><th scope="col">Index from</th><th scope="col">Fruits</th>
+        <th scope="col">Destination</th></tr></thead>
+      <tbody id="grades"></tbody>
+    </table>
+  </section>
+</main>
+<script>
+"use strict";
+const SPEED = 0.16;             // encoder counts per millisecond
+const PERIOD = 60;              // milliseconds between two updates
+const MIDDLE = 157;             // centre line of the belt in the drawing
+const CHUTE = 60;               // counts after the valve in which a fruit leaves the belt
+const INDEX = [-0.2, 1];
+const SVG = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const make = (tag, attributes, parent, text) => {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attributes)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  parent.append(e);
+  return e;
+};
+let state = null;
+let running = false;
+let place = null;               // counts from the sensor -> x in the drawing
+
+const onScale = (v) => 380 * Math.min(1, Math.max(0, (v - INDEX[0]) / (INDEX[1] - INDEX[0])));
+
+function build() {
+  const [from, to] = state.view;
+  const unit = 1080 / (to - from);
+  place = (counts) => 40 + (counts - from) * unit;
+  const sensor = place(0), valve = place(state.valve_distance);
+  $("sensor").setAttribute("transform", `translate(${sensor} 0)`);
+  $("valve").setAttribute("transform", `translate(${valve} 0)`);
+  $("chute").setAttribute("d", `M${valve - 34} 202l54 78h84l-36-78`);
+  $("distance").setAttribute("d", `M${sensor} 50v14m0-7H${valve}m0-7v14`);
+  $("distance-label").setAttribute("x", (sensor + valve) / 2);
+  $("distance-label").textContent = `${state.valve_distance} counts`;
+
+  const box = document.querySelector(".belt");
+  const shown = (sensor + valve) / 2 / 1280 * box.scrollWidth;
+  box.scrollLeft = shown - box.clientWidth / 2;
+
+  for (const limit of state.thresholds) {
+    const x = onScale(limit);
+    make("line", { x1: x, x2: x, y1: 12, y2: 27, stroke: "#6d7275" }, $("limits"));
+    make("text", { x, y: 43, "text-anchor": "middle" }, $("limits"), limit.toFixed(2));
+  }
+  state.grades.forEach((name, grade) => {
+    const row = $("grades").insertRow();
+    const head = document.createElement("th");
+    head.scope = "row";
+    head.textContent = `${grade} ${name}`;
+    row.append(head);
+    row.insertCell().textContent = grade ? state.thresholds[grade - 1].toFixed(2) : "–";
+    row.insertCell();
+    const button = document.createElement("button");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      const accepted = new Set(state.accepted);
+      if (!accepted.delete(grade)) accepted.add(grade);
+      send("accepted", { grades: [...accepted] });
+    });
+    row.insertCell().append(button);
+  });
+}
+
+function drawFruits() {
+  const [from, to] = state.view;
+  const unit = 1080 / (to - from);
+  $("fruits").replaceChildren();
+  for (const f of state.belt) {
+    const middle = f.position - f.length / 2;
+    if (middle < from + 15 || middle > to - 15) continue;
+    const beyond = f.eject ? Math.max(0, middle - state.valve_distance) : 0;
+    if (beyond > CHUTE) continue;
+    const x = place(beyond ? state.valve_distance : middle) + beyond * 0.75;
+    const y = MIDDLE + beyond * 1.6;
+    make("ellipse", { cx: x, cy: y, rx: Math.max(11, f.length * unit / 2), ry: 20,
+      fill: f.grade === null ? "#cfd1d2" : "#fff", stroke: "#1d1f20", "stroke-width": 1.5,
+    }, $("fruits"));
+    if (f.grade !== null) {
+      make("text", { x, y: y + 5, "text-anchor": "middle", class: "strong" }, $("fruits"),
+        f.grade < 0 ? "?" : f.grade);
+    }
+    const covered = [0, state.valve_distance].some((c) => Math.abs(place(c) - x) < 52);
+    if (!beyond && !covered) {
+      make("text", { x, y: 102, "text-anchor": "middle" }, $("fruits"), `No. ${f.number}`);
+    }
+  }
+}
+
+function show() {
+  if (!place) build();
+  drawFruits();
+  $("status").textContent = running ? "Belt running" : "Belt stopped";
+  $("run").textContent = running ? "Stop belt" : "Start belt";
+  $("encoder").textContent = `Encoder ${state.encoder}`;
+  for (const name of ["kept", "ejected", "missed"]) $(name).textContent = state.counters[name];
+
+  const [body, arrow, label] = $("valve").children;
+  body.setAttribute("fill", state.valve_open ? "#1d1f20" : "#fff");
+  arrow.setAttribute("d", state.valve_open ? "M0 112v26m-7-8 7 8 7-8" : "");
+  label.textContent = state.valve_open ? "Valve open" : "Valve closed";
+
+  const last = state.last;
+  if (last) {
+    const name = (g) => (g < 0 ? "Not graded" : `${g} ${state.grades[g]}`);
+    $("number").textContent = `Fruit No. ${last.number}`;
+    $("grade").textContent = name(last.grade);
+    $("redness").textContent = last.redness.toFixed(3);
+    $("action").textContent = last.eject ? "Eject" : "Keep";
+    $("assigned").textContent = name(last.assigned);
+    $("marker").setAttribute("transform", `translate(${onScale(last.redness)} 0)`);
+    $("marker").setAttribute("visibility", "visible");
+  }
+  [...$("grades").rows].forEach((row, grade) => {
+    const keep = state.accepted.includes(grade);
+    const button = row.querySelector("button");
+    row.cells[2].textContent = state.by_grade[grade];
+    button.textContent = keep ? "Keep" : "Eject";
+    button.setAttribute("aria-pressed", keep);
+    button.setAttribute("aria-label", `Keep ${state.grades[grade]}`);
+  });
+}
+
+async function request(path, options) {
+  try {
+    const response = await fetch(`/api/${path}`, options);
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error);
+    state = body;
+    $("error").hidden = true;
+  } catch (error) {
+    running = false;
+    $("error").textContent = `No answer from the sorter (${error.message}). ` +
+      "Check that the program is running, then reload the page.";
+    $("error").hidden = false;
+  }
+  if (state) show();
+}
+
+const send = (path, body = {}) => request(path, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+async function run() {
+  let before = performance.now();
+  while (running) {
+    await new Promise((resolve) => setTimeout(resolve, PERIOD));
+    const now = performance.now();
+    const counts = Math.min(40, Math.max(1, Math.round((now - before) * SPEED)));
+    before = now;
+    if (running) await send("advance", { counts });
+  }
+}
+
+$("run").addEventListener("click", () => {
+  running = !running;
+  show();
+  if (running) run();
+});
+$("reset").addEventListener("click", () => send("reset"));
+request("state");
+</script>
+</body>
+</html>

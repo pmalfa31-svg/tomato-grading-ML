@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tomato-grading"
+description = "Ripeness grading of tomatoes from multispectral line-scan readings"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Pietro Malfatto" }]
+dynamic = ["version"]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scikit-learn>=1.4",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "markdown>=3.6",
+    "ziglang>=0.13; sys_platform == 'win32'", # C compiler, usually missing on Windows
+]
+
+[project.scripts]
+tomato-grading = "tomato_grading.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "tomato_grading.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tomato_grading = ["py.typed", "hmi/index.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N"]
+
+[tool.mypy]
+strict = true
+ignore_missing_imports = true
+disable_error_code = ["type-arg", "no-any-return"]

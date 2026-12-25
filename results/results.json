@@ -1,0 +1,576 @@
+{
+  "dataset": {
+    "readings": 2647,
+    "rejected_by_sensor": 843,
+    "accepted_but_blank": 138,
+    "usable_readings": 1666,
+    "lane_transits": 365,
+    "transits_with_accepted_reading": 291,
+    "transits_accepted_but_all_blank": 8,
+    "fruits": 153,
+    "standard_fruits": 138,
+    "fruits_seen_by_several_lanes": 112,
+    "smallest_distance_between_fruit_starts": 669,
+    "fruits_by_group": [
+      {
+        "date": "2026-07-09",
+        "fruit_type": "standard",
+        "grade": 0,
+        "n": 24
+      },
+      {
+        "date": "2026-07-09",
+        "fruit_type": "standard",
+        "grade": 1,
+        "n": 17
+      },
+      {
+        "date": "2026-07-09",
+        "fruit_type": "standard",
+        "grade": 2,
+        "n": 18
+      },
+      {
+        "date": "2026-07-09",
+        "fruit_type": "standard",
+        "grade": 3,
+        "n": 19
+      },
+      {
+        "date": "2026-07-09",
+        "fruit_type": "standard",
+        "grade": 4,
+        "n": 50
+      },
+      {
+        "date": "2026-07-10",
+        "fruit_type": "cherry_dark_green",
+        "grade": null,
+        "n": 5
+      },
+      {
+        "date": "2026-07-10",
+        "fruit_type": "cherry_red",
+        "grade": null,
+        "n": 5
+      },
+      {
+        "date": "2026-07-10",
+        "fruit_type": "cherry_yellow",
+        "grade": null,
+        "n": 5
+      },
+      {
+        "date": "2026-07-10",
+        "fruit_type": "standard",
+        "grade": 0,
+        "n": 5
+      },
+      {
+        "date": "2026-07-10",
+        "fruit_type": "standard",
+        "grade": 4,
+        "n": 5
+      }
+    ]
+  },
+  "protocol": {
+    "folds": 5,
+    "repeats": 20,
+    "bootstrap": 10000
+  },
+  "models": {
+    "rule": {
+      "accuracy": 0.7956521739130434,
+      "accuracy_ci": [
+        0.730072463768116,
+        0.8583423913043478
+      ],
+      "balanced_accuracy": 0.7533209267868177,
+      "within_one_grade": 0.9942028985507246,
+      "quadratic_kappa": 0.9574182483256963,
+      "blocked_accuracy": 0.8115942028985508,
+      "confusion": [
+        [
+          0.9758620689655173,
+          0.02413793103448276,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.13529411764705881,
+          0.8647058823529414,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.21111111111111117,
+          0.5583333333333332,
+          0.18611111111111106,
+          0.04444444444444446
+        ],
+        [
+          0.0,
+          0.0,
+          0.031578947368421054,
+          0.5131578947368421,
+          0.4552631578947367
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.14545454545454548,
+          0.8545454545454548
+        ]
+      ],
+      "cut_accuracy": [
+        0.9782608695652174,
+        0.972463768115942,
+        0.9655797101449275,
+        0.8735507246376811
+      ]
+    },
+    "lda_ratios": {
+      "accuracy": 0.8043478260869565,
+      "accuracy_ci": [
+        0.7380434782608696,
+        0.8673913043478261
+      ],
+      "balanced_accuracy": 0.7170716215210717,
+      "within_one_grade": 0.9855072463768116,
+      "quadratic_kappa": 0.9557396361145978,
+      "blocked_accuracy": 0.8115942028985508,
+      "difference_from_rule": 0.008695652173913045,
+      "difference_from_rule_ci": [
+        -0.052898550724637686,
+        0.06847826086956521
+      ]
+    },
+    "rf_ratios": {
+      "accuracy": 0.8177536231884058,
+      "accuracy_ci": [
+        0.7576086956521739,
+        0.8746376811594202
+      ],
+      "balanced_accuracy": 0.7524020637678158,
+      "within_one_grade": 0.9851449275362318,
+      "quadratic_kappa": 0.9569089179506662,
+      "blocked_accuracy": 0.8043478260869565,
+      "difference_from_rule": 0.02210144927536232,
+      "difference_from_rule_ci": [
+        -0.03695652173913043,
+        0.08188405797101447
+      ]
+    },
+    "rf_intensity": {
+      "accuracy": 0.7793478260869566,
+      "accuracy_ci": [
+        0.7181159420289854,
+        0.8380434782608696
+      ],
+      "balanced_accuracy": 0.70030881355457,
+      "within_one_grade": 0.9775362318840579,
+      "quadratic_kappa": 0.945899742223515,
+      "blocked_accuracy": 0.7898550724637681,
+      "difference_from_rule": -0.016304347826086956,
+      "difference_from_rule_ci": [
+        -0.08224637681159422,
+        0.04746376811594203
+      ]
+    },
+    "rf_geometry": {
+      "accuracy": 0.5032608695652173,
+      "accuracy_ci": [
+        0.430072463768116,
+        0.5735507246376812
+      ],
+      "balanced_accuracy": 0.4033415601515314,
+      "within_one_grade": 0.827536231884058,
+      "quadratic_kappa": 0.6964773127638351,
+      "blocked_accuracy": 0.5,
+      "difference_from_rule": -0.2923913043478261,
+      "difference_from_rule_ci": [
+        -0.37826086956521743,
+        -0.20579710144927538
+      ]
+    },
+    "majority": {
+      "accuracy": 0.39855072463768115,
+      "accuracy_ci": [
+        0.3188405797101449,
+        0.4782608695652174
+      ],
+      "balanced_accuracy": 0.20000000000000004,
+      "within_one_grade": 0.5362318840579711,
+      "quadratic_kappa": 0.0,
+      "blocked_accuracy": 0.39855072463768115,
+      "difference_from_rule": -0.3971014492753623,
+      "difference_from_rule_ci": [
+        -0.4931159420289855,
+        -0.2996376811594203
+      ]
+    }
+  },
+  "rule_with_dark_subtraction": {
+    "accuracy": 0.8028985507246378,
+    "accuracy_ci": [
+      0.7384057971014493,
+      0.8663043478260869
+    ],
+    "balanced_accuracy": 0.7479599183896184,
+    "within_one_grade": 1.0,
+    "quadratic_kappa": 0.962336052845618
+  },
+  "unit_of_analysis": {
+    "n_transits": 268,
+    "n_fruits": 138,
+    "random_folds_accuracy": 0.7600746268656716,
+    "fruit_grouped_accuracy": 0.7555970149253731
+  },
+  "dark_level": 102,
+  "day_transfer": {
+    "models": {
+      "rule": {
+        "as_recorded": {
+          "n_train": 128,
+          "n_test": 10,
+          "correct": 7,
+          "ci": [
+            0.3475471499400027,
+            0.9332604888222655
+          ],
+          "within_one_grade": 10,
+          "true": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "predicted": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            3,
+            3,
+            3
+          ]
+        },
+        "dark_subtracted": {
+          "n_train": 128,
+          "n_test": 10,
+          "correct": 10,
+          "ci": [
+            0.6915028921812392,
+            1.0
+          ],
+          "within_one_grade": 10,
+          "true": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "predicted": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      },
+      "lda_ratios": {
+        "as_recorded": {
+          "n_train": 128,
+          "n_test": 10,
+          "correct": 2,
+          "ci": [
+            0.02521072632683336,
+            0.5560954623076415
+          ],
+          "within_one_grade": 10,
+          "true": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "predicted": [
+            0,
+            1,
+            1,
+            0,
+            1,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        "dark_subtracted": {
+          "n_train": 128,
+          "n_test": 10,
+          "correct": 2,
+          "ci": [
+            0.02521072632683336,
+            0.5560954623076415
+          ],
+          "within_one_grade": 10,
+          "true": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "predicted": [
+            0,
+            1,
+            1,
+            0,
+            1,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      "rf_ratios": {
+        "as_recorded": {
+          "n_train": 128,
+          "n_test": 10,
+          "correct": 4,
+          "ci": [
+            0.12155225811982719,
+            0.7376219233930549
+          ],
+          "within_one_grade": 10,
+          "true": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "predicted": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        "dark_subtracted": {
+          "n_train": 128,
+          "n_test": 10,
+          "correct": 2,
+          "ci": [
+            0.02521072632683336,
+            0.5560954623076415
+          ],
+          "within_one_grade": 10,
+          "true": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "predicted": [
+            0,
+            1,
+            1,
+            0,
+            1,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      "rf_intensity": {
+        "as_recorded": {
+          "n_train": 128,
+          "n_test": 10,
+          "correct": 5,
+          "ci": [
+            0.18708602844739855,
+            0.8129139715526015
+          ],
+          "within_one_grade": 10,
+          "true": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "predicted": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        "dark_subtracted": {
+          "n_train": 128,
+          "n_test": 10,
+          "correct": 5,
+          "ci": [
+            0.18708602844739855,
+            0.8129139715526015
+          ],
+          "within_one_grade": 10,
+          "true": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "predicted": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "mean_redness_of_red_fruits": {
+      "as_recorded": {
+        "2026-07-09": 0.8170472794931897,
+        "2026-07-10": 0.7703511701238146
+      },
+      "dark_subtracted": {
+        "2026-07-09": 0.8582241323988861,
+        "2026-07-10": 0.8570324371091965
+      }
+    },
+    "rule_correct_by_dark_level": {
+      "0": 7,
+      "10": 7,
+      "20": 8,
+      "30": 8,
+      "40": 8,
+      "50": 9,
+      "60": 9,
+      "70": 9,
+      "80": 10,
+      "90": 10,
+      "100": 10,
+      "110": 10,
+      "120": 10
+    }
+  },
+  "rules_fitted_on_day_1": {
+    "as_recorded": {
+      "grade_means": [
+        0.05375822759169852,
+        0.20438344501409553,
+        0.5001483839089468,
+        0.7455617147431023,
+        0.8170472794931898
+      ],
+      "thresholds": [
+        0.12907083630289704,
+        0.35226591446152117,
+        0.6228550493260245,
+        0.781304497118146
+      ]
+    },
+    "dark_subtracted": {
+      "grade_means": [
+        0.05728142973649025,
+        0.2180624444416885,
+        0.5323845803204835,
+        0.7902973436915984,
+        0.858224132398886
+      ],
+      "thresholds": [
+        0.13767193708908937,
+        0.37522351238108603,
+        0.661340962006041,
+        0.8242607380452422
+      ]
+    }
+  }
+}

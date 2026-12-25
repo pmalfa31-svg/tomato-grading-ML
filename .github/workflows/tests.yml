@@ -1,0 +1,58 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, python-version: "3.11" }
+          - { os: ubuntu-latest, python-version: "3.13" }
+          - { os: windows-latest, python-version: "3.13" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: mypy src
+      - run: pytest
+
+  plc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y flex bison autoconf automake
+      - name: Build the matiec compiler
+        run: |
+          git clone https://github.com/beremiz/matiec "$RUNNER_TEMP/matiec"
+          cd "$RUNNER_TEMP/matiec"
+          git checkout dd35fae5004b5c678a8e31d0afe96fd504f7166b
+          autoreconf -i && ./configure && make
+      - run: pip install -e ".[dev]"
+      - run: MATIEC_DIR="$RUNNER_TEMP/matiec" pytest tests/test_plc.py
+
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.3.2
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd firmware/esp32
+          idf.py build

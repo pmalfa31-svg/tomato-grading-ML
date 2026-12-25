@@ -1,0 +1,11 @@
+path,date,fruit_type,grade
+raw/2026-07-09_campaign_day1/01_pomodoro_verde.csv,2026-07-09,standard,0
+raw/2026-07-09_campaign_day1/02_pomodoro_giallo_verde.csv,2026-07-09,standard,1
+raw/2026-07-09_campaign_day1/03_pomodoro_arancio_giallo.csv,2026-07-09,standard,2
+raw/2026-07-09_campaign_day1/04_pomodoro_rosso_arancio.csv,2026-07-09,standard,3
+raw/2026-07-09_campaign_day1/05_pomodoro_rosso.csv,2026-07-09,standard,4
+raw/2026-07-10_campaign_day2/01_pomodoro_verde.csv,2026-07-10,standard,0
+raw/2026-07-10_campaign_day2/05_pomodoro_rosso.csv,2026-07-10,standard,4
+raw/2026-07-10_campaign_day2/13_pomodorino_giallo.csv,2026-07-10,cherry_yellow,
+raw/2026-07-10_campaign_day2/15_pomodorino_rosso.csv,2026-07-10,cherry_red,
+raw/2026-07-10_campaign_day2/16_pomodorino_verde_scuro_sfumato.csv,2026-07-10,cherry_dark_green,
