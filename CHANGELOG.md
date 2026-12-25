@@ -12,6 +12,13 @@ The project was rewritten as a reproducible study.
 - The 100% accuracy on cherry cultivars is withdrawn, because it was based on 15 fruits.
 - Location data was removed from the reference photographs.
 
+### Added
+
+- Paper in LaTeX, with tables generated from the results.
+- Ordinal regression and a neural network among the compared models.
+- Learning curve, analysis of the errors, cost of the models and simulated changes of the sensor.
+- List of the exact library versions.
+
 ### Changed
 
 - One index with four thresholds replaces the forest of 35 trees, with equivalent accuracy.

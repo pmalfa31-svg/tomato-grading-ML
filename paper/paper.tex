@@ -1,0 +1,168 @@
+% Compile with: tectonic paper.tex   (or latexmk -pdf paper.tex)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../docs/figures/}}
+\input{tables}
+
+\title{Ripeness grading of tomatoes from multispectral\\ line-scan readings: is one colour index enough?}
+\author{Pietro Malfatto}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Sorting machines grade tomatoes by colour while the fruit moves on a belt. We ask how much of a five-grade ripeness scale can be recovered from one multispectral line-scan sensor, and how complex the model needs to be. On 138 graded tomatoes recorded on two days, a normalised red--green index with four thresholds assigns the correct grade to 79.6\% of the fruits (95\% CI 73.0 to 85.8\%) and is wrong by more than one grade in fewer than 1\% of the cases. Ordinal regression, linear discriminant analysis, a random forest and a neural network do not differ from it beyond the statistical uncertainty. Ten fruits are misgraded by all five models, all of them in the two intermediate grades between yellow and red. The results on the second day depend strongly on the model. A constant dark level of the sensor can explain the shift between the days, but the ten fruits available are too few to confirm it. The rule was implemented in C and as a PLC function block, and tested with the recorded data.
+\end{abstract}
+
+\section{Introduction}
+
+The skin of a tomato changes from green to red as it ripens, and a sorting machine can use this change to separate fruits by grade. The decision must be made for every fruit, on a controller, and it must remain valid when the light or the sensor changes. A model with few parameters is easier to verify and to adjust in such a setting, but it may discard useful information.
+
+This paper compares a rule based on one index with statistical and machine-learning models on the same recordings. It addresses four questions. (i) Does a more complex model grade more accurately? (ii) Would more fruits help? (iii) Which fruits are misgraded, and by which models? (iv) What happens when the recording conditions change?
+
+\section{Data}
+
+The sensor observes the belt through parallel lanes. In every lane it measures six bands (red, green, blue and three near-infrared bands) at regular steps of the belt encoder. The logs contain 2647 readings. The sensor rejects 843 of them, and another 138 pass its validity check although all bands are at the minimum value. The remaining 1666 readings are used.
+
+A tomato is usually wider than one lane and appears in up to four lanes at the same position (Figure~\ref{fig:lanes}). Readings less than 100 encoder counts apart are assigned to the same fruit; consecutive fruits start at least 669 counts apart. The 365 lane transits then correspond to 153 fruits, and the fruit is the unit of analysis. Fifteen cherry tomatoes have no grade and are not modelled.
+
+The other 138 fruits have a grade from 0 (green) to 4 (red). On the first day, 24, 17, 18, 19 and 50 fruits were recorded for grades 0 to 4. On the second day there were five green and five red fruits.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\linewidth]{2_lanes.png}
+\caption{Three consecutive red-orange tomatoes. Each circle is a usable reading, and neighbouring lanes see the same fruit.}
+\label{fig:lanes}
+\end{figure}
+
+\section{Methods}
+
+\subsection{Threshold rule}
+
+For every fruit, the red and green counts $R_i$ and $G_i$ are summed over its usable readings:
+\begin{equation}
+  q = \frac{\sum_i R_i - \sum_i G_i}{\sum_i R_i + \sum_i G_i}.
+\end{equation}
+The four thresholds lie halfway between the mean values of $q$ for consecutive grades. If the sensor adds a constant dark level $d$ to both channels, the numerator is unchanged but the denominator grows by $2nd$, where $n$ is the number of readings. The index then moves towards zero, and more so when the signal is weak. The corrected index uses $R_i-d$ and $G_i-d$. The level was estimated as the lowest blue reading of the first day, $d=102$ counts, without using the grades or the second day.
+
+\subsection{Comparison models}
+
+Ordinal regression assumes $P(y \le k) = \sigma(\theta_k - \mathbf{w}^{\top}\mathbf{x})$ with ordered cut points $\theta_k$. The weights have a ridge penalty of $\tfrac12\lVert\mathbf{w}\rVert^2$ on standardised features. It is fitted to the index alone and to twelve features, the mean and standard deviation of six band ratios. The same twelve features are used by linear discriminant analysis (LDA) with shrinkage, by a random forest of 300 trees, and by a neural network with one hidden layer of 16 units and an $L_2$ penalty of 1. A second forest uses the mean intensity of the six bands. Two controls do not use colour: a forest that only knows the size of the fruit, and the most frequent grade. No setting was tuned.
+
+\subsection{Validation}
+
+Models are compared by stratified 5-fold cross-validation repeated 20 times, on the same folds. Confidence intervals are percentiles of 10\,000 bootstrap samples of the fruits. Transfer is tested by training on the first day and testing on the second.
+
+For the learning curve, stratified subsets of the training folds are used, and the test folds do not change (10 repetitions). A fruit is called misgraded by a model if it is graded wrongly in more than half of the 20 repetitions. For the robustness test, models are trained on the recorded readings and tested on held-out fruits with modified readings: the dark level raised by 50 counts, the light reduced by 40\%, the red channel reduced by 10\%, or half of the readings removed at random.
+
+\section{Results}
+
+\subsection{Accuracy}
+
+All models that use colour reach between 78 and 82\% (Table~\ref{tab:models}). No interval of the difference from the rule excludes zero. The forest that only knows the size reaches 50\%, more than the 40\% of the constant prediction. Size and grade are therefore related in these recordings, which may be an effect of the sessions rather than of ripeness.
+
+\begin{table}[ht]
+\centering\small
+\caption{Repeated cross-validation. Accuracy, balanced accuracy and predictions within one grade are in percent; $\kappa_w$ is the quadratically weighted kappa.}
+\label{tab:models}
+\modelstable
+\end{table}
+
+\subsection{Errors}
+
+The rule misgrades 27 fruits: 16 lie between red-orange and red, five between orange-yellow and red-orange, four between yellow-green and orange-yellow, and two between green and yellow-green. Ten of the 27 are misgraded by all five models of Table~\ref{tab:cost} (Figure~\ref{fig:errors}). They all belong to the orange-yellow and red-orange grades, and most have the colour index of a riper grade. A better classifier cannot be expected to correct them with these features. Either their grades are uncertain, or the difference seen by the grader is not visible to the sensor. The data cannot separate the two cases, because no fruit was graded twice.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\linewidth]{9_errors.png}
+\caption{Fruits misgraded by the rule alone or by every model. The dashed lines are the thresholds fitted on the first day.}
+\label{fig:errors}
+\end{figure}
+
+\subsection{Number of training fruits}
+
+With 30 training fruits the rule reaches 77\% and the network 70\% (Figure~\ref{fig:learning}). Between 60 and 105 fruits the gain is 1.5 percentage points for the rule and 1.5 to 2.0 for the other models. The curves are almost flat, so more fruits from the same sessions would add little.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\linewidth]{8_learning.png}
+\caption{Accuracy on held-out fruits against the number of training fruits.}
+\label{fig:learning}
+\end{figure}
+
+\subsection{Cost}
+
+Table~\ref{tab:cost} counts the numbers stored by each model and the multiplications and comparisons needed to grade a fruit once its features are known. The forest is the largest model, but about a thousand operations per fruit are not an obstacle for a microcontroller. Speed is therefore not an argument against the network or the forest. The arguments for the rule are its equal accuracy and its transparency.
+
+\begin{table}[ht]
+\centering\small
+\caption{Size of the models and operations per fruit, without the computation of the features.}
+\label{tab:cost}
+\costtable
+\end{table}
+
+\subsection{Simulated changes of the sensor}
+
+The corrected rule is unaffected by weaker light, which follows from its definition (Table~\ref{tab:robust}). It loses 6 points when the dark level rises and 7 when the red channel weakens. The network is the most stable model, with a loss of at most 3 points, but it starts from the lowest accuracy. The forest is stable except for the loss in red, which costs it 13 points.
+
+\begin{table}[ht]
+\centering\small
+\caption{Accuracy in percent on held-out fruits with simulated changes.}
+\label{tab:robust}
+\robustnesstable
+\end{table}
+
+\subsection{Transfer to the second day}
+
+The red fruits have a mean index of 0.817 on the first day and 0.770 on the second. After subtraction of the dark level the means are 0.858 and 0.857, and the rule grades ten fruits out of ten correctly instead of seven (Table~\ref{tab:transfer}, Figure~\ref{fig:shift}).
+
+This agreement supports the dark level as the cause but does not prove it. Ordinal regression on the uncorrected index is also correct for all ten fruits. It places the last threshold at 0.73 instead of 0.78, because red fruits are more numerous than red-orange ones, and as a result it grades most red-orange fruits as red. The second day has no fruits of that grade, so this cost is not visible in the test.
+
+\begin{table}[ht]
+\centering\small
+\caption{Fruits of the second day graded correctly, out of ten, by models trained on the first day.}
+\label{tab:transfer}
+\transfertable
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\linewidth]{6_day_shift.png}
+\caption{Red tomatoes on both days. (a) Each point is a reading. (b) Each point is a fruit; solid lines are means and dashed lines the threshold above which a fruit is graded red.}
+\label{fig:shift}
+\end{figure}
+
+\section{Implementation}
+
+The corrected rule was written as a C99 program that recognises each fruit, grades it and times an ejection valve (Figure~\ref{fig:system}). It uses no dynamic memory and needs 68 bytes for its state on an ESP32. It gives the same grades as the analysis on all 153 fruits, including in an ESP32 emulator. An equivalent IEC 61131-3 function block gives the same outputs as the C program at every encoder step. Neither has been run on physical hardware.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\linewidth]{10_system.png}
+\caption{Steps of the sorting program.}
+\label{fig:system}
+\end{figure}
+
+\section{Limitations}
+
+The data come from one sensor and two days, and the second day has ten graded fruits of the two extreme grades. Each grade was recorded in its own log, so differences between sessions could be mistaken for differences between grades. The grading procedure, the cultivars and the wavelengths of the bands are not documented. If a tomato passed under the sensor more than once, the fruits are not independent and the intervals are too narrow. The dark-level hypothesis was formulated after seeing the transfer error on the same fruits. The changes of the sensor are simulated one at a time and without noise.
+
+\section{Conclusions}
+
+One colour index with four thresholds grades these tomatoes as accurately as models that store up to 17\,000 numbers. The remaining errors are concentrated in the intermediate grades and are partly shared by all models, so better labels are likely to help more than a better classifier. The most useful next steps are a measurement with a covered sensor, recordings of all five grades on further days, and a second independent grading of the same fruits.
+
+\section*{Data and code}
+
+Data, code and the source of this paper are available at \url{https://github.com/pmalfa31-svg/tomato-grading-ML} under the MIT licence.
+
+\end{document}

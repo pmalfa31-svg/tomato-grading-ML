@@ -14,10 +14,11 @@ import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+from matplotlib.patches import Rectangle
 from PIL import Image
 
 from tomato_grading.data import DAY_1, DAY_2, GRADES, subtract_dark_level, summarise
-from tomato_grading.models import MODEL_BY_KEY
+from tomato_grading.models import CONTROLS, MODEL_BY_KEY
 
 INK = "#1f1f1f"
 MUTED = "#6b6b6b"
@@ -160,10 +161,10 @@ def confusion(matrix: list[list[float]]) -> Figure:
 def model_comparison(models: dict[str, Any]) -> Figure:
     """Accuracy of every model with its confidence interval."""
     keys = list(models)
-    fig, ax = plt.subplots(figsize=(WIDTH, 2.6), layout="constrained")
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.3), layout="constrained")
     for row, key in enumerate(keys):
         entry = models[key]
-        control = key in ("rf_geometry", "majority")
+        control = key in CONTROLS
         color = MUTED if control else BLUE
         low, high = (100 * v for v in entry["accuracy_ci"])
         value = 100 * entry["accuracy"]
@@ -222,8 +223,109 @@ def day_shift(readings: pd.DataFrame, dark_level: int, rules: dict[str, Any]) ->
     return fig
 
 
+def learning_curve(curve: dict[str, Any]) -> Figure:
+    """Accuracy of every model against the number of training fruits."""
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.2), layout="constrained")
+    looks = {
+        "rule": (BLUE, "-", "o"), "ordinal_ratios": (INK, "--", "s"),
+        "lda_ratios": (MUTED, "-", "^"), "rf_ratios": (ORANGE, "-", "D"),
+        "network": (ORANGE, ":", "v"),
+    }
+    for key, entry in curve["models"].items():
+        color, line, marker = looks[key]
+        ax.plot(curve["sizes"], 100 * np.array(entry["accuracy"]), color=color, linestyle=line,
+                marker=marker, markersize=5.5, linewidth=1.6, label=MODEL_BY_KEY[key].label)
+    low, high = 100 * np.array(curve["models"]["rule"]["ci"]).T
+    ax.fill_between(curve["sizes"], low, high, color=BLUE, alpha=0.1, linewidth=0,
+                    label="95% interval of the redness index")
+    ax.set_xticks(curve["sizes"])
+    ax.set_ylim(60, 90)
+    ax.set_yticks(range(60, 91, 10), [f"{v}%" for v in range(60, 91, 10)])
+    ax.grid(axis="y", color=GRID, linewidth=0.7)
+    ax.set_xlabel("Fruits used for training")
+    ax.set_ylabel("Accuracy on held-out fruits")
+    fig.legend(*ax.get_legend_handles_labels(), loc="outside lower center", ncols=2, fontsize=10)
+    return fig
+
+
+def errors_by_fruit(errors: pd.DataFrame, thresholds: list[float]) -> Figure:
+    """Fruits that are usually graded wrongly, by the rule alone or by every model."""
+    columns = [c for c in errors.columns if c.startswith("error_")]
+    rule = errors["error_rule"] > 0.5
+    every = (errors[columns] > 0.5).all(axis=1)
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.1), layout="constrained")
+    y = errors["grade"].to_numpy(dtype=float) + _jitter(len(errors), 2, 0.2)
+    for chosen, color, size, name in (
+        (~rule, "#c4c4c4", 20, "Correct with the rule"),
+        (rule & ~every, BLUE, 34, "Wrong with the rule, correct with another model"),
+        (every, ORANGE, 34, "Wrong with every model"),
+    ):
+        ax.scatter(errors["redness"][chosen], y[chosen], s=size, color=color, edgecolor="white",
+                   linewidth=0.6, label=f"{name} ({int(chosen.sum())})")
+    for t in thresholds:
+        ax.axvline(t, color=MUTED, linewidth=1.1, linestyle=(0, (5, 3)), zorder=0)
+    ax.set_yticks(range(5), [f"{i}  {g}" for i, g in enumerate(GRADES)])
+    ax.set_ylim(-0.5, 4.5)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlabel("Redness index of the fruit")
+    fig.legend(*ax.get_legend_handles_labels(), loc="outside upper left", ncols=2, fontsize=10,
+               handletextpad=0.1)
+    return fig
+
+
+def system_diagram(dark_level: int, thresholds: list[float]) -> Figure:
+    """Steps from the sensor to the valve."""
+    fig, ax = plt.subplots(figsize=(WIDTH, 1.95))
+    fig.subplots_adjust(0, 0, 1, 1)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 27)
+    ax.axis("off")
+    limits = ", ".join(f"{t:.2f}" for t in thresholds)
+    steps = (
+        ("Sensor", "six bands per lane,\nbelt encoder"),
+        ("Fruit", "readings closer than\n13 counts are joined"),
+        ("Redness index", f"dark level {dark_level}\nsubtracted, R and G\nsummed"),
+        ("Grade 0 to 4", f"limits {limits[:10]},\n{limits[12:]}"),
+        ("Valve", "opens 200 counts\nlater if the grade\nis not accepted"),
+    )
+    width, gap = 16.8, 3.6
+    for i, (title, text) in enumerate(steps):
+        x = 0.8 + i * (width + gap)
+        ax.add_patch(Rectangle((x, 7), width, 18, facecolor="#f4f7fb", edgecolor=BLUE,
+                               linewidth=1.0))
+        ax.text(x + width / 2, 21.4, title, ha="center", va="center", fontsize=11.5,
+                fontweight="bold")
+        ax.text(x + width / 2, 13.2, text, ha="center", va="center", fontsize=9, linespacing=1.25)
+        if i:
+            ax.annotate("", (x - 0.3, 16), (x - gap + 0.3, 16),
+                        arrowprops={"arrowstyle": "-|>", "color": INK, "linewidth": 1.1})
+    ax.text(50, 2.8, "The same program in C (microcontroller) and in IEC 61131-3 Structured Text "
+            "(PLC)", ha="center", va="center", color=MUTED, fontsize=10)
+    return fig
+
+
+def social_preview(photo_dir: Path) -> Figure:
+    """Image shown when the repository is shared, 1280 by 640 pixels."""
+    fig = plt.figure(figsize=(6.4, 3.2))
+    for grade, (name, cx, cy) in enumerate(PHOTOS):
+        ax = fig.add_axes((0.2 * grade, 0.6, 0.2, 0.4))
+        with Image.open(photo_dir / name) as photo:
+            w, h = photo.size
+            half = int(0.255 * w)
+            x, y = int(cx * w), int(cy * h)
+            ax.imshow(photo.crop((x - half, y - half, x + half, y + half)))
+        ax.axis("off")
+    fig.text(0.05, 0.4, "Ripeness grading of tomatoes", fontsize=23, va="center")
+    fig.text(0.05, 0.25, "One colour index and four thresholds, from multispectral readings",
+             fontsize=12.5, va="center")
+    fig.text(0.05, 0.12, "Pietro Malfatto    |    Python, C, PLC and ESP32", fontsize=11,
+             va="center", color=MUTED)
+    return fig
+
+
 def draw_all(
-    root: Path, results: dict[str, Any], readings: pd.DataFrame, fruits: pd.DataFrame
+    root: Path, results: dict[str, Any], readings: pd.DataFrame, fruits: pd.DataFrame,
+    errors: pd.DataFrame,
 ) -> list[Path]:
     """Draw every figure into ``docs/figures``."""
     thresholds = results["rules_fitted_on_day_1"]["as_recorded"]["thresholds"]
@@ -241,10 +343,18 @@ def draw_all(
             "6_day_shift": day_shift(
                 readings, results["dark_level"], results["rules_fitted_on_day_1"]
             ),
+            "8_learning": learning_curve(results["learning_curve"]),
+            "9_errors": errors_by_fruit(errors, thresholds),
+            "10_system": system_diagram(
+                results["dark_level"], results["rules_fitted_on_day_1"]["dark_subtracted"]
+                ["thresholds"],
+            ),
+            "social_preview": social_preview(root / "data" / "photos"),
         }
         for name, figure in figures.items():
             path = output / f"{name}.png"
-            figure.savefig(path, metadata={"Software": None})
+            dpi = 200 if name == "social_preview" else STYLE["savefig.dpi"]
+            figure.savefig(path, dpi=dpi, metadata={"Software": None})
             plt.close(figure)
             paths.append(path)
     return paths

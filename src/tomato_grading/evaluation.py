@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+import os
 from typing import Any
 
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed, parallel_config
 from scipy.stats import beta
 from sklearn.metrics import balanced_accuracy_score, cohen_kappa_score, confusion_matrix
 from sklearn.model_selection import (
@@ -21,30 +22,38 @@ from tomato_grading.data import (
     DAY_2,
     GRADES,
     as_grades,
-    estimate_dark_level,
-    load_readings,
     subtract_dark_level,
     summarise,
 )
-from tomato_grading.models import MODEL_BY_KEY, MODELS, Model, ThresholdRule
+from tomato_grading.models import CONTROLS, MODEL_BY_KEY, MODELS, Model, ThresholdRule
 
 FOLDS = 5
 REPEATS = 20
+JOBS = min(4, os.cpu_count() or 1)
 BOOTSTRAP_SAMPLES = 10_000
 Results = dict[str, Any]
+
+
+def run_parallel(calls: list[Any], jobs: int = JOBS) -> list[Any]:
+    """Run delayed calls in several processes, each with one thread for linear algebra."""
+    if jobs == 1:
+        return [function(*args, **kwargs) for function, args, kwargs in calls]
+    with parallel_config("loky", inner_max_num_threads=1):
+        return list(Parallel(n_jobs=jobs)(calls))
 
 
 def cross_validate(table: pd.DataFrame, model: Model, repeats: int = REPEATS) -> np.ndarray:
     """Return out-of-fold predictions, one row per repeat of stratified 5-fold CV."""
     x, y = table[list(model.features)].to_numpy(dtype=float), as_grades(table)
-    return np.array(
-        [
-            cross_val_predict(
-                model.build(), x, y, cv=StratifiedKFold(FOLDS, shuffle=True, random_state=seed)
-            )
-            for seed in range(repeats)
-        ]
-    )
+    # Only forests and networks are slow enough to be worth several processes.
+    jobs = JOBS if model.key.startswith("rf") or model.key == "network" else 1
+    calls = [
+        delayed(cross_val_predict)(
+            model.build(), x, y, cv=StratifiedKFold(FOLDS, shuffle=True, random_state=seed)
+        )
+        for seed in range(repeats)
+    ]
+    return np.array(run_parallel(calls, jobs))
 
 
 def blocked_folds(table: pd.DataFrame) -> np.ndarray:
@@ -69,7 +78,7 @@ def clopper_pearson(successes: int, trials: int) -> list[float]:
     return [float(low), float(high)]
 
 
-def _score(y: np.ndarray, predictions: np.ndarray) -> Results:
+def score(y: np.ndarray, predictions: np.ndarray) -> Results:
     correct = (predictions == y).mean(axis=0)
     return {
         "accuracy": float(correct.mean()),
@@ -82,15 +91,15 @@ def _score(y: np.ndarray, predictions: np.ndarray) -> Results:
     }
 
 
-def compare_models(table: pd.DataFrame) -> Results:
-    """Evaluate all models on the same folds and compare each one with the rule."""
+def compare_models(table: pd.DataFrame, predicted: dict[str, np.ndarray]) -> Results:
+    """Score the cross-validated predictions and compare each model with the rule."""
     y = as_grades(table)
     x_folds = PredefinedSplit(blocked_folds(table))
     results: Results = {}
     reference: np.ndarray | None = None
     for model in MODELS:
-        predictions = cross_validate(table, model)
-        entry = _score(y, predictions)
+        predictions = predicted[model.key]
+        entry = score(y, predictions)
         x = table[list(model.features)].to_numpy(dtype=float)
         blocked = cross_val_predict(model.build(), x, y, cv=x_folds)
         entry["blocked_accuracy"] = float((blocked == y).mean())
@@ -131,7 +140,7 @@ def compare_units(readings: pd.DataFrame) -> Results:
             x, y, groups=transits["fruit"]
         )
         for name, folds in (("random", random), ("grouped", grouped)):
-            p = cross_val_predict(model.build(), x, y, cv=list(folds))
+            p = cross_val_predict(model.build(), x, y, cv=list(folds), n_jobs=JOBS)
             accuracy[name].append(float((p == y).mean()))
     return {
         "n_transits": len(transits),
@@ -153,7 +162,7 @@ def transfer_between_days(standard: pd.DataFrame, dark_level: int) -> Results:
         results["mean_redness_of_red_fruits"][name] = {
             str(date): float(mean) for date, mean in red.groupby("date")["redness"].mean().items()
         }
-    for model in MODELS[:4]:
+    for model in (m for m in MODELS if m.key not in CONTROLS):
         entry = {}
         for name, table in versions.items():
             train, test = table[table["date"] == DAY_1], table[table["date"] == DAY_2]
@@ -216,31 +225,3 @@ def describe(readings: pd.DataFrame, fruits: pd.DataFrame) -> Results:
             for (date, kind, grade), n in counts.items()
         ],
     }
-
-
-def run_study(root: Path) -> tuple[Results, pd.DataFrame, pd.DataFrame]:
-    """Run the complete analysis and return the results, the readings and the fruit table."""
-    readings = load_readings(root)
-    usable = readings[readings["usable"]]
-    fruits = summarise(usable)
-    standard_readings = usable[usable["fruit_type"] == "standard"]
-    standard = summarise(standard_readings)
-    dark_level = estimate_dark_level(usable[usable["date"] == DAY_1])
-    corrected = summarise(subtract_dark_level(standard_readings, dark_level))
-    rules = {}
-    for name, table in (("as_recorded", standard), ("dark_subtracted", corrected)):
-        rule = fit_rule(table[table["date"] == DAY_1])
-        rules[name] = {"grade_means": rule.means_.tolist(), "thresholds": rule.thresholds_.tolist()}
-    results = {
-        "dataset": describe(readings, fruits),
-        "protocol": {"folds": FOLDS, "repeats": REPEATS, "bootstrap": BOOTSTRAP_SAMPLES},
-        "models": compare_models(standard),
-        "rule_with_dark_subtraction": _score(
-            as_grades(corrected), cross_validate(corrected, MODEL_BY_KEY["rule"])
-        ),
-        "unit_of_analysis": compare_units(readings),
-        "dark_level": dark_level,
-        "day_transfer": transfer_between_days(standard_readings, dark_level),
-        "rules_fitted_on_day_1": rules,
-    }
-    return results, readings, fruits

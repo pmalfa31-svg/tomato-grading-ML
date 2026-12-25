@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from threadpoolctl import threadpool_limits
 
 from tomato_grading.data import (
     DAY_1,
@@ -24,19 +25,23 @@ from tomato_grading.embedded import (
     write_parameters,
     write_recorded_fruits,
 )
-from tomato_grading.evaluation import run_study
 from tomato_grading.figures import draw_all
 from tomato_grading.hmi.server import create_server
 from tomato_grading.hmi.session import Session
-from tomato_grading.report import update_readme
+from tomato_grading.report import update_readme, write_paper_numbers
+from tomato_grading.study import run_study
 
 
 def run(root: Path) -> None:
     """Run the study and update the results, the figures, the README and the C parameters."""
-    results, readings, fruits = run_study(root)
+    with threadpool_limits(1):  # the matrices are too small to gain from several threads
+        results, readings, fruits, errors = run_study(root)
     (root / "results").mkdir(exist_ok=True)
     text = json.dumps(results, indent=2, ensure_ascii=False)
     (root / "results" / "results.json").write_text(text + "\n", encoding="utf-8")
+    errors.to_csv(
+        root / "results" / "errors.csv", index=False, float_format="%.6g", lineterminator="\n"
+    )
     (root / "data" / "processed").mkdir(exist_ok=True)
     fruits.to_csv(
         root / "data" / "processed" / "fruits.csv", index=False, float_format="%.6g",
@@ -48,8 +53,9 @@ def run(root: Path) -> None:
     grades = np.searchsorted(thresholds, corrected["redness"], side="right").tolist()
     header = root / "firmware" / "esp32" / "main" / "recorded_fruits.h"
     write_recorded_fruits(header, recorded_fruits(readings), grades)
-    draw_all(root, results, readings, fruits)
+    draw_all(root, results, readings, fruits, errors)
     update_readme(root / "README.md", results)
+    write_paper_numbers(root / "paper", results)
     rule = results["models"]["rule"]
     print(f"Fruits: {results['dataset']['fruits']}")
     print(f"Accuracy of the threshold rule: {rule['accuracy']:.3f}")

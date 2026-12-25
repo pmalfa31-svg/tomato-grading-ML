@@ -1,0 +1,56 @@
+% Written by `tomato-grading run`; do not edit.
+\newcommand{\modelstable}{%
+\begin{tabular}{lccccc}
+\toprule
+Model & Accuracy & 95\% CI & Balanced & Within one & $\kappa_w$ \\
+\midrule
+Redness index, 4 thresholds & 79.6 & 73.0 to 85.8 & 75.3 & 99.4 & 0.96 \\
+Ordinal regression, redness index & 81.7 & 75.3 to 87.8 & 72.7 & 98.6 & 0.96 \\
+Ordinal regression, 12 band-ratio features & 81.9 & 75.7 to 87.7 & 73.5 & 99.1 & 0.96 \\
+LDA, 12 band-ratio features & 80.4 & 73.8 to 86.7 & 71.7 & 98.6 & 0.96 \\
+Random forest, 12 band-ratio features & 81.8 & 75.8 to 87.5 & 75.2 & 98.5 & 0.96 \\
+Neural network, 12 band-ratio features & 77.8 & 71.6 to 83.6 & 69.1 & 98.6 & 0.95 \\
+Random forest, 6 raw intensities & 77.9 & 71.8 to 83.8 & 70.0 & 97.8 & 0.95 \\
+Control: random forest, size only & 50.3 & 43.0 to 57.4 & 40.3 & 82.8 & 0.70 \\
+Control: most frequent grade & 39.9 & 31.9 to 47.8 & 20.0 & 53.6 & 0.00 \\
+\bottomrule
+\end{tabular}}
+\newcommand{\transfertable}{%
+\begin{tabular}{lcc}
+\toprule
+Model & As recorded & Dark level subtracted \\
+\midrule
+Redness index, 4 thresholds & 7 & 10 \\
+Ordinal regression, redness index & 10 & 10 \\
+Ordinal regression, 12 band-ratio features & 7 & 5 \\
+LDA, 12 band-ratio features & 2 & 2 \\
+Random forest, 12 band-ratio features & 4 & 2 \\
+Neural network, 12 band-ratio features & 9 & 7 \\
+Random forest, 6 raw intensities & 5 & 5 \\
+\bottomrule
+\end{tabular}}
+\newcommand{\costtable}{%
+\begin{tabular}{lrr}
+\toprule
+Model & Stored numbers & Operations \\
+\midrule
+Redness index, 4 thresholds & 4 & 4 \\
+Ordinal regression, 12 band-ratio features & 40 & 28 \\
+LDA, 12 band-ratio features & 89 & 76 \\
+Random forest, 12 band-ratio features & 17,193 & 1,294 \\
+Neural network, 12 band-ratio features & 317 & 304 \\
+\bottomrule
+\end{tabular}}
+\newcommand{\robustnesstable}{%
+\begin{tabular}{lccccc}
+\toprule
+Model & Recorded & Dark $+50$ & Light $-40$\% & Red $-10$\% & Half \\
+\midrule
+Redness index, dark level subtracted & 80.5 & 74.7 & 80.5 & 73.3 & 80.9 \\
+Redness index, 4 thresholds & 79.6 & 76.2 & 72.4 & 70.7 & 81.1 \\
+Ordinal regression, 12 band-ratio features & 82.1 & 79.1 & 78.6 & 76.6 & 79.6 \\
+LDA, 12 band-ratio features & 80.5 & 79.0 & 78.1 & 76.6 & 80.0 \\
+Random forest, 12 band-ratio features & 81.4 & 80.6 & 80.1 & 68.3 & 80.1 \\
+Neural network, 12 band-ratio features & 77.5 & 77.3 & 77.5 & 74.9 & 77.8 \\
+\bottomrule
+\end{tabular}}

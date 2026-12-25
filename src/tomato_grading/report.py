@@ -74,7 +74,43 @@ def transfer_table(results: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-TABLES = {"dataset": dataset_table, "models": models_table, "transfer": transfer_table}
+def cost_table(results: dict[str, Any]) -> str:
+    """Return the size of every model and the work needed to grade one fruit."""
+    lines = ["| Model | Stored numbers | Operations per fruit |", "| :--- | ---: | ---: |"]
+    for key, entry in results["model_cost"].items():
+        lines.append(
+            f"| {MODEL_BY_KEY[key].label} | {entry['stored_numbers']:,} "
+            f"| {entry['operations']:,} |"
+        )
+    return "\n".join(lines)
+
+
+def _robust_label(key: str) -> str:
+    if key == "rule_dark_subtracted":
+        return "Redness index, dark level subtracted"
+    return MODEL_BY_KEY[key].label
+
+
+def robustness_table(results: dict[str, Any]) -> str:
+    """Return the accuracy of every model with simulated changes of the sensor."""
+    lines = [
+        "| Model | As recorded | Dark level +50 | Light −40% | Red channel −10% "
+        "| Half of the readings |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for key, entry in results["robustness"].items():
+        cells = " | ".join(_percent(v) for v in entry.values())
+        lines.append(f"| {_robust_label(key)} | {cells} |")
+    return "\n".join(lines)
+
+
+TABLES = {
+    "dataset": dataset_table,
+    "models": models_table,
+    "transfer": transfer_table,
+    "cost": cost_table,
+    "robustness": robustness_table,
+}
 
 
 def fill_tables(text: str, results: dict[str, Any]) -> str:
@@ -91,3 +127,50 @@ def fill_tables(text: str, results: dict[str, Any]) -> str:
 def update_readme(path: Path, results: dict[str, Any]) -> None:
     """Rewrite the tables of the README in place."""
     path.write_text(fill_tables(path.read_text(encoding="utf-8"), results), encoding="utf-8")
+
+
+def paper_numbers(results: dict[str, Any]) -> str:
+    """Return the LaTeX tables of the paper, so that they always match the results."""
+
+    def table(name: str, columns: str, header: str, rows: list[str]) -> str:
+        text = " \\\\\n".join(rows).replace("%", r"\%").replace("−", "$-$")
+        return (
+            f"\\newcommand{{\\{name}}}{{%\n\\begin{{tabular}}{{{columns}}}\n\\toprule\n"
+            f"{header} \\\\\n\\midrule\n{text} \\\\\n\\bottomrule\n\\end{{tabular}}}}\n"
+        )
+
+    models = [
+        f"{MODEL_BY_KEY[k].label} & {_percent(e['accuracy'])} & {_interval(e['accuracy_ci'])} & "
+        f"{_percent(e['balanced_accuracy'])} & {_percent(e['within_one_grade'])} & "
+        f"{e['quadratic_kappa']:.2f}"
+        for k, e in results["models"].items()
+    ]
+    transfer = [
+        f"{MODEL_BY_KEY[k].label} & {e['as_recorded']['correct']} & "
+        f"{e['dark_subtracted']['correct']}"
+        for k, e in results["day_transfer"]["models"].items()
+    ]
+    cost = [
+        f"{MODEL_BY_KEY[k].label} & {e['stored_numbers']:,} & {e['operations']:,}"
+        for k, e in results["model_cost"].items()
+    ]
+    robust = [
+        f"{_robust_label(k)} & " + " & ".join(_percent(v) for v in e.values())
+        for k, e in results["robustness"].items()
+    ]
+    return "% Written by `tomato-grading run`; do not edit.\n" + "".join(
+        [
+            table("modelstable", "lccccc", r"Model & Accuracy & 95\% CI & Balanced & "
+                  r"Within one & $\kappa_w$", models),
+            table("transfertable", "lcc", "Model & As recorded & Dark level subtracted", transfer),
+            table("costtable", "lrr", "Model & Stored numbers & Operations", cost),
+            table("robustnesstable", "lccccc", r"Model & Recorded & Dark $+50$ & "
+                  r"Light $-40$\% & Red $-10$\% & Half", robust),
+        ]
+    )
+
+
+def write_paper_numbers(folder: Path, results: dict[str, Any]) -> None:
+    """Write the generated part of the paper."""
+    folder.mkdir(exist_ok=True)
+    (folder / "tables.tex").write_text(paper_numbers(results), encoding="utf-8")
